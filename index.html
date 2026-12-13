@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIKOED | Story Archive</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #10111b;
+  color: #f4f0ff;
+  font-family: Georgia, serif;
+}
+header {
+  padding: 55px 20px;
+  text-align: center;
+  background: linear-gradient(135deg,#252044,#111321);
+}
+header h1 {
+  font-size: 42px;
+  letter-spacing: 5px;
+  margin-bottom: 10px;
+}
+header p { color: #c0b8d8; }
+main { max-width: 900px; margin: auto; padding: 25px; }
+h2 { color: #d4b8ff; }
+.intro { color: #bcb9ca; line-height: 1.7; }
+.stories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+}
+.story {
+  background: #1c1d2c;
+  border: 1px solid #39334e;
+  border-radius: 14px;
+  padding: 22px;
+  transition: .2s;
+}
+.story:hover { border-color: #bd9aff; transform: translateY(-3px); }
+.story h3 { color: #dfcaff; }
+.story p { color: #bcb9ca; line-height: 1.5; }
+.tag { color: #b99be8; font-size: 12px; }
+footer {
+  text-align: center;
+  padding: 35px;
+  color: #858197;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NIKOED</h1>
+  <p>A little universe of stories.</p>
+</header>
+
+<main>
+  <h2>Welcome to my archive.</h2>
+  <p class="intro">
+    Every story has a world of its own.
+    Explore the characters, adventures, romances,
+    and countless moments collected here.
+  </p>
+
+  <h2>My Stories</h2>
+
+  <div class="stories">
+
+    <div class="story">
+      <span class="tag">FANTASY • ADVENTURE</span>
+      <h3>Riku the Elemental</h3>
+      <p>A world of elemental powers, mysterious spheres,
+      and unexpected transformations.</p>
+    </div>
+
+    <div class="story">
+      <span class="tag">ROMANCE • COMEDY</span>
+      <h3>My Anonymous Lover</h3>
+      <p>A secret musical identity, unexpected relationships,
+      and a romance full of misunderstandings.</p>
+    </div>
+
+    <div class="story">
+      <span class="tag">FANTASY • TRAGEDY</span>
+      <h3>Alya and Nagi</h3>
+      <p>A forgotten history, a cursed fate,
+      and promises that refuse to disappear.</p>
+    </div>
+
+    <div class="story">
+      <span class="tag">UNDERTALE AU</span>
+      <h3>Undertale: My Perspective</h3>
+      <p>An alternate journey through familiar worlds,
+      new perspectives, and difficult choices.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  © 2026 NIKOED. All stories belong to their creator.
+</footer>
+
+</body>
+</html>
