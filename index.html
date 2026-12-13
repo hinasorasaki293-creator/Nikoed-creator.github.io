@@ -292,9 +292,9 @@ button {
   display: none;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 2.4rem;
-  color: var(--c);
-  writing-mode: vertical-rl;
+  font-size: 2.6rem;
+  color: var(--ink);
+  opacity: 0.4;
 }
 
 .no-img .ph {
@@ -416,9 +416,11 @@ button {
 }
 
 .belt-track {
+  --belt-shift: 0px;
   display: flex;
   width: max-content;
-  animation: belt 45s linear infinite;
+  padding: 0 20px;
+  animation: belt 40s ease-in-out infinite alternate;
 }
 
 .belt-track .shot {
@@ -435,7 +437,8 @@ button {
 }
 
 @keyframes belt {
-  to { transform: translateX(-50%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--belt-shift))); }
 }
 
 /* GALLERY */
@@ -461,6 +464,14 @@ button {
 
 .tile.no-img {
   cursor: default;
+}
+
+/* Temporary number on a square that has no picture yet */
+.tile .ph {
+  writing-mode: horizontal-tb;
+  font-size: 2.6rem;
+  color: var(--ink);
+  opacity: 0.4;
 }
 
 .tile img {
@@ -730,10 +741,7 @@ dialog img {
             <span class="en">Ichika</span>
           </button>
           <div class="band-body" id="body-ichika">
-            <div class="shot ichika">
-              <span class="ph" lang="ja" aria-hidden="true">一花</span>
-              <img src="Ichika.jpg" alt="Ichika Nakano" onerror="miss(this)">
-            </div>
+            <div class="shot ichika" data-alt="Ichika Nakano"></div>
             <div class="band-text">
               <p class="role">Eldest sister</p>
               <h3>Ichika Nakano</h3>
@@ -748,10 +756,7 @@ dialog img {
             <span class="en">Nino</span>
           </button>
           <div class="band-body" id="body-nino">
-            <div class="shot nino">
-              <span class="ph" lang="ja" aria-hidden="true">二乃</span>
-              <img src="Nino.jpg" alt="Nino Nakano" onerror="miss(this)">
-            </div>
+            <div class="shot nino" data-alt="Nino Nakano"></div>
             <div class="band-text">
               <p class="role">Second sister</p>
               <h3>Nino Nakano</h3>
@@ -766,10 +771,7 @@ dialog img {
             <span class="en">Miku</span>
           </button>
           <div class="band-body" id="body-miku">
-            <div class="shot miku">
-              <span class="ph" lang="ja" aria-hidden="true">三玖</span>
-              <img src="Miku.jpg" alt="Miku Nakano" onerror="miss(this)">
-            </div>
+            <div class="shot miku" data-alt="Miku Nakano"></div>
             <div class="band-text">
               <p class="role">Third sister</p>
               <h3>Miku Nakano</h3>
@@ -784,10 +786,7 @@ dialog img {
             <span class="en">Yotsuba</span>
           </button>
           <div class="band-body" id="body-yotsuba">
-            <div class="shot yotsuba">
-              <span class="ph" lang="ja" aria-hidden="true">四葉</span>
-              <img src="Yotsuba.jpg" alt="Yotsuba Nakano" onerror="miss(this)">
-            </div>
+            <div class="shot yotsuba" data-alt="Yotsuba Nakano"></div>
             <div class="band-text">
               <p class="role">Fourth sister</p>
               <h3>Yotsuba Nakano</h3>
@@ -802,10 +801,7 @@ dialog img {
             <span class="en">Itsuki</span>
           </button>
           <div class="band-body" id="body-itsuki">
-            <div class="shot itsuki">
-              <span class="ph" lang="ja" aria-hidden="true">五月</span>
-              <img src="Itsuki.jpg" alt="Itsuki Nakano" onerror="miss(this)">
-            </div>
+            <div class="shot itsuki" data-alt="Itsuki Nakano"></div>
             <div class="band-text">
               <p class="role">Youngest sister</p>
               <h3>Itsuki Nakano</h3>
@@ -832,22 +828,7 @@ dialog img {
   <!-- The belt runs edge to edge, so it sits outside the centered wrapper -->
   <div class="belt" id="belt-run">
     <div class="belt-viewport">
-      <div class="belt-track">
-
-        <div class="shot ichika"><span class="ph" lang="ja" aria-hidden="true">一花</span><img src="Ichika.jpg" alt="Ichika" onerror="miss(this)"></div>
-        <div class="shot nino"><span class="ph" lang="ja" aria-hidden="true">二乃</span><img src="Nino.jpg" alt="Nino" onerror="miss(this)"></div>
-        <div class="shot miku"><span class="ph" lang="ja" aria-hidden="true">三玖</span><img src="Miku.jpg" alt="Miku" onerror="miss(this)"></div>
-        <div class="shot yotsuba"><span class="ph" lang="ja" aria-hidden="true">四葉</span><img src="Yotsuba.jpg" alt="Yotsuba" onerror="miss(this)"></div>
-        <div class="shot itsuki"><span class="ph" lang="ja" aria-hidden="true">五月</span><img src="Itsuki.jpg" alt="Itsuki" onerror="miss(this)"></div>
-
-        <!-- Second copy makes the loop seamless -->
-        <div class="shot ichika dup" aria-hidden="true"><span class="ph" lang="ja">一花</span><img src="Ichika.jpg" alt="" onerror="miss(this)"></div>
-        <div class="shot nino dup" aria-hidden="true"><span class="ph" lang="ja">二乃</span><img src="Nino.jpg" alt="" onerror="miss(this)"></div>
-        <div class="shot miku dup" aria-hidden="true"><span class="ph" lang="ja">三玖</span><img src="Miku.jpg" alt="" onerror="miss(this)"></div>
-        <div class="shot yotsuba dup" aria-hidden="true"><span class="ph" lang="ja">四葉</span><img src="Yotsuba.jpg" alt="" onerror="miss(this)"></div>
-        <div class="shot itsuki dup" aria-hidden="true"><span class="ph" lang="ja">五月</span><img src="Itsuki.jpg" alt="" onerror="miss(this)"></div>
-
-      </div>
+      <div class="belt-track" id="belt-track"></div>
     </div>
   </div>
 
@@ -857,32 +838,8 @@ dialog img {
       <h2 id="gallery-title">Gallery</h2>
       <p class="sub">Favorite moments of the five sisters.</p>
 
-      <div class="gallery">
-        <button class="tile t1 ichika" type="button" aria-label="Open photo 1">
-          <span class="ph" lang="ja" aria-hidden="true">一</span>
-          <img src="gallery-01.jpg" alt="Gallery photo 1" loading="lazy" onerror="miss(this)">
-        </button>
-        <button class="tile t2 nino" type="button" aria-label="Open photo 2">
-          <span class="ph" lang="ja" aria-hidden="true">二</span>
-          <img src="gallery-02.jpg" alt="Gallery photo 2" loading="lazy" onerror="miss(this)">
-        </button>
-        <button class="tile t3 miku" type="button" aria-label="Open photo 3">
-          <span class="ph" lang="ja" aria-hidden="true">三</span>
-          <img src="gallery-03.jpg" alt="Gallery photo 3" loading="lazy" onerror="miss(this)">
-        </button>
-        <button class="tile t4 yotsuba" type="button" aria-label="Open photo 4">
-          <span class="ph" lang="ja" aria-hidden="true">四</span>
-          <img src="gallery-04.jpg" alt="Gallery photo 4" loading="lazy" onerror="miss(this)">
-        </button>
-        <button class="tile t5 itsuki" type="button" aria-label="Open photo 5">
-          <span class="ph" lang="ja" aria-hidden="true">五</span>
-          <img src="gallery-05.jpg" alt="Gallery photo 5" loading="lazy" onerror="miss(this)">
-        </button>
-        <button class="tile t6 ichika" type="button" aria-label="Open photo 6">
-          <span class="ph" lang="ja" aria-hidden="true">花</span>
-          <img src="gallery-06.jpg" alt="Gallery photo 6" loading="lazy" onerror="miss(this)">
-        </button>
-      </div>
+      <!-- Squares are built from the photo list at the very bottom of this file -->
+      <div class="gallery" id="gallery-grid"></div>
     </section>
 
     <section class="block" id="about" aria-labelledby="about-title">
@@ -957,14 +914,14 @@ dialog img {
   var box = document.getElementById('lightbox');
   var boxImg = box.querySelector('img');
 
-  Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (tile) {
-    tile.addEventListener('click', function () {
-      var img = tile.querySelector('img');
-      if (!img) return;
-      boxImg.src = img.currentSrc || img.src;
-      boxImg.alt = img.alt;
-      box.showModal();
-    });
+  document.getElementById('gallery-grid').addEventListener('click', function (e) {
+    var tile = e.target.closest('.tile');
+    if (!tile) return;
+    var img = tile.querySelector('img');
+    if (!img) return;
+    boxImg.src = img.currentSrc || img.src;
+    boxImg.alt = img.alt;
+    box.showModal();
   });
 
   box.addEventListener('click', function (e) {
@@ -1045,5 +1002,116 @@ dialog img {
 })();
 </script>
 
+<script>
+/* ==========================================================
+   YOUR PHOTOS: paste your image file names in the lists below.
+
+   - Use a different picture for every square.
+   - One name per line, inside quotes, with a comma after it.
+   - Upload the image files to GitHub next to index.html.
+   - Names are case sensitive: "Photo1.jpg" is not "photo1.jpg".
+   - A square with no name (or a name that can't be found)
+     shows a temporary number instead.
+   ========================================================== */
+
+/* The five sister photos, in this order:
+   Ichika, Nino, Miku, Yotsuba, Itsuki */
+var SISTER_PHOTOS = [
+  "Ichika.jpg",
+  "Nino.jpg",
+  "Miku.jpg",
+  "Yotsuba.jpg",
+  "Itsuki.jpg",
+];
+
+/* The sliding "Sisters on repeat" strip. Each photo shows once and the
+   strip glides left and right, so use a different picture for every square.
+   Add more names to make the strip longer. */
+var BELT_PHOTOS = [
+  // "belt-01.jpg",
+  // "belt-02.jpg",
+  // "belt-03.jpg",
+];
+
+/* The gallery grid. Add more names than squares and extra squares appear. */
+var GALLERY_IMAGES = [
+  // "gallery-01.jpg",
+  // "gallery-02.jpg",
+  // "gallery-03.jpg",
+];
+
+/* The least number of squares to show in the strip and the gallery */
+var BELT_SQUARES = 8;
+var GALLERY_SQUARES = 6;
+
+/* ---------- You don't need to change anything below this line ---------- */
+(function () {
+  var colors = ['ichika', 'nino', 'miku', 'yotsuba', 'itsuki'];
+
+  /* Put a photo (or a temporary number) into a frame */
+  function fill(frame, name, number, alt) {
+    var num = document.createElement('span');
+    num.className = 'ph';
+    num.setAttribute('aria-hidden', 'true');
+    num.textContent = number;
+    frame.appendChild(num);
+
+    name = (name || '').trim();
+    if (!name) {
+      frame.classList.add('no-img');
+      return null;
+    }
+    var img = new Image();
+    img.alt = alt;
+    img.onerror = function () { miss(this); };
+    img.src = name;
+    frame.appendChild(img);
+    return img;
+  }
+
+  /* Sister photos */
+  Array.prototype.forEach.call(document.querySelectorAll('.band-body .shot'), function (frame, i) {
+    fill(frame, SISTER_PHOTOS[i], i + 1, frame.getAttribute('data-alt') || '');
+  });
+
+  /* Photo belt: every photo appears once and the strip glides back and forth */
+  var track = document.getElementById('belt-track');
+  var viewport = track.parentNode;
+  var beltCount = Math.max(BELT_SQUARES, BELT_PHOTOS.length);
+  for (var i = 0; i < beltCount; i++) {
+    var frame = document.createElement('div');
+    frame.className = 'shot ' + colors[i % 5];
+    fill(frame, BELT_PHOTOS[i], i + 1, 'Photo ' + (i + 1));
+    track.appendChild(frame);
+  }
+
+  function measureBelt() {
+    var shift = Math.max(0, track.offsetWidth - viewport.clientWidth);
+    track.style.setProperty('--belt-shift', shift + 'px');
+    track.style.animationDuration = Math.max(12, shift / 40) + 's';
+  }
+  measureBelt();
+  window.addEventListener('resize', measureBelt);
+
+  /* Gallery */
+  var grid = document.getElementById('gallery-grid');
+  var total = Math.max(GALLERY_SQUARES, GALLERY_IMAGES.length);
+  for (var g = 0; g < total; g++) {
+    var tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'tile t' + (g + 1) + ' ' + colors[g % 5];
+    var img = fill(tile, GALLERY_IMAGES[g], g + 1, 'Gallery photo ' + (g + 1));
+    if (img) {
+      img.loading = 'lazy';
+      tile.setAttribute('aria-label', 'Open photo ' + (g + 1));
+    } else {
+      tile.disabled = true;
+      tile.setAttribute('aria-hidden', 'true');
+    }
+    grid.appendChild(tile);
+  }
+})();
+</script>
+
 </body>
-</html>
+                                                            </html>
