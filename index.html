@@ -4,103 +4,195 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NIKOED | Story Archive</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  background: #10111b;
-  color: #f4f0ff;
-  font-family: Georgia, serif;
+  background: #ffffff;
+  color: #333333;
+  font-family: Arial, sans-serif;
 }
+
 header {
-  padding: 55px 20px;
   text-align: center;
-  background: linear-gradient(135deg,#252044,#111321);
+  padding: 35px 15px;
+  border-bottom: 1px solid #eeeeee;
 }
+
 header h1 {
-  font-size: 42px;
-  letter-spacing: 5px;
-  margin-bottom: 10px;
+  font-size: 32px;
+  letter-spacing: 7px;
+  margin: 0;
 }
-header p { color: #c0b8d8; }
-main { max-width: 900px; margin: auto; padding: 25px; }
-h2 { color: #d4b8ff; }
-.intro { color: #bcb9ca; line-height: 1.7; }
+
+header p {
+  color: #999999;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+main {
+  max-width: 950px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+h2 {
+  font-size: 21px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #999999;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+/* FIVE PICTURE BOXES */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.picture {
+  height: 190px;
+  border: 2px dashed #dddddd;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  color: #aaaaaa;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.picture:last-child {
+  grid-column: 1 / -1;
+  height: 220px;
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* PASTEL COLORS */
+
+.one { border-color: #f3c2c2; }
+.two { border-color: #d9c2f0; }
+.three { border-color: #bdd9f3; }
+.four { border-color: #c5e9c9; }
+.five { border-color: #f4d5a6; }
+
+/* STORIES */
+
 .stories {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
 }
+
 .story {
-  background: #1c1d2c;
-  border: 1px solid #39334e;
-  border-radius: 14px;
-  padding: 22px;
-  transition: .2s;
+  padding: 20px;
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+  background: white;
 }
-.story:hover { border-color: #bd9aff; transform: translateY(-3px); }
-.story h3 { color: #dfcaff; }
-.story p { color: #bcb9ca; line-height: 1.5; }
-.tag { color: #b99be8; font-size: 12px; }
+
+.story h3 {
+  margin-top: 0;
+  font-size: 17px;
+}
+
+.story p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #888888;
+}
+
 footer {
   text-align: center;
   padding: 35px;
-  color: #858197;
+  color: #aaaaaa;
+  font-size: 12px;
+}
+
+@media (max-width: 400px) {
+  .picture {
+    height: 150px;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <h1>NIKOED</h1>
-  <p>A little universe of stories.</p>
+  <p>MY LITTLE WORLD OF STORIES</p>
 </header>
 
 <main>
-  <h2>Welcome to my archive.</h2>
-  <p class="intro">
-    Every story has a world of its own.
-    Explore the characters, adventures, romances,
-    and countless moments collected here.
+
+  <h2>Welcome.</h2>
+  <p class="subtitle">
+    A collection of stories, characters and memories.
   </p>
 
-  <h2>My Stories</h2>
+  <h2>Gallery</h2>
+  <p class="subtitle">A little space for pictures.</p>
+
+  <div class="gallery">
+
+    <div class="picture one">Picture 01</div>
+    <div class="picture two">Picture 02</div>
+    <div class="picture three">Picture 03</div>
+    <div class="picture four">Picture 04</div>
+    <div class="picture five">Picture 05</div>
+
+  </div>
+
+  <h2 style="margin-top:40px;">My Stories</h2>
+  <p class="subtitle">Explore my collection.</p>
 
   <div class="stories">
 
     <div class="story">
-      <span class="tag">FANTASY • ADVENTURE</span>
       <h3>Riku the Elemental</h3>
-      <p>A world of elemental powers, mysterious spheres,
-      and unexpected transformations.</p>
+      <p>Fantasy · Adventure</p>
     </div>
 
     <div class="story">
-      <span class="tag">ROMANCE • COMEDY</span>
       <h3>My Anonymous Lover</h3>
-      <p>A secret musical identity, unexpected relationships,
-      and a romance full of misunderstandings.</p>
+      <p>Romance · Comedy</p>
     </div>
 
     <div class="story">
-      <span class="tag">FANTASY • TRAGEDY</span>
       <h3>Alya and Nagi</h3>
-      <p>A forgotten history, a cursed fate,
-      and promises that refuse to disappear.</p>
+      <p>Fantasy · Tragedy</p>
     </div>
 
     <div class="story">
-      <span class="tag">UNDERTALE AU</span>
       <h3>Undertale: My Perspective</h3>
-      <p>An alternate journey through familiar worlds,
-      new perspectives, and difficult choices.</p>
+      <p>Fanfiction · Adventure</p>
     </div>
 
   </div>
+
 </main>
 
 <footer>
-  © 2026 NIKOED. All stories belong to their creator.
+  © 2026 NIKOED
 </footer>
 
 </body>
