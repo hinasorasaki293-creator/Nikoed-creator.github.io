@@ -417,7 +417,7 @@ button {
 
 .belt-track {
   --belt-shift: 0px;
-  --belt-h: 286px;
+  --belt-h: 240px; /* every belt box is a square this size */
   display: flex;
   width: max-content;
   padding: 0 20px;
@@ -426,20 +426,16 @@ button {
 
 .belt-track .shot {
   flex: 0 0 auto;
-  width: auto;
+  width: var(--belt-h);
   height: var(--belt-h);
   margin-right: 16px;
 }
 
-/* The picture sets the box width: full height, natural proportions, never cropped */
+/* Square boxes for square (1:1) pictures: the picture fills the whole box */
 .belt-track .shot img {
-  width: auto;
-  max-width: none;
-  height: var(--belt-h);
-}
-
-.belt-track .shot.no-img {
-  width: calc(var(--belt-h) * 0.77);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .belt-viewport:hover .belt-track,
@@ -683,7 +679,7 @@ dialog img {
   }
 
   .belt-track {
-    --belt-h: 231px;
+    --belt-h: 200px;
   }
 }
 
@@ -1132,4 +1128,4 @@ var GALLERY_SQUARES = 6;
 </script>
 
 </body>
-</html>
+  </html>
