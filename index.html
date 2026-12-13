@@ -16,7 +16,29 @@
 html {
   scroll-behavior: smooth;
 }
+<section class="photo-belt-section">
+  <h2 class="section-title">Sisters on Repeat</h2>
+  <p class="section-description">A never-ending collection of memories.</p>
 
+  <div class="photo-belt">
+    <div class="photo-track">
+
+      <img src="Itsuki.jpg" alt="Itsuki">
+      <img src="Nino.jpg" alt="Nino">
+      <img src="Miku.jpg" alt="Miku">
+      <img src="Yotsuba.jpg" alt="Yotsuba">
+      <img src="Ichika.jpg" alt="Ichika">
+
+      <!-- Duplicate images for seamless looping -->
+      <img src="Itsuki.jpg" alt="Itsuki">
+      <img src="Nino.jpg" alt="Nino">
+      <img src="Miku.jpg" alt="Miku">
+      <img src="Yotsuba.jpg" alt="Yotsuba">
+      <img src="Ichika.jpg" alt="Ichika">
+
+    </div>
+  </div>
+</section>
 body {
   font-family: Arial, sans-serif;
   background: #fff;
@@ -260,7 +282,45 @@ footer {
     gap: 15px;
   }
 }
-</style>
+</style>.photo-belt-section {
+  overflow: hidden;
+  padding: 35px 0;
+}
+
+.photo-belt {
+  width: 100%;
+  overflow: hidden;
+}
+
+.photo-track {
+  display: flex;
+  width: max-content;
+  gap: 18px;
+  animation: conveyor 25s linear infinite;
+}
+
+.photo-track img {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  background: #fff4f7;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.photo-belt:hover .photo-track {
+  animation-play-state: paused;
+}
+
+@keyframes conveyor {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
 </head>
 
 <body>
