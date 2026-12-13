@@ -3,9 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NIKOED | The Quintessential Quintuplets</title>
+<title>NIKOED | The Quintessential Quintuplets fan site</title>
+<meta name="description" content="NIKOED is a fan site for the five Nakano sisters from The Quintessential Quintuplets.">
+<meta name="theme-color" content="#ffffff">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script>
+/* If a photo file is missing, hide the broken image and show a tinted placeholder instead. */
+function miss(img) {
+  var box = img.closest('.tile, .shot');
+  if (box) {
+    box.classList.add('no-img');
+    if (box.matches('.tile')) {
+      box.disabled = true;
+      box.setAttribute('aria-hidden', 'true');
+    }
+  }
+  img.remove();
+}
+</script>
 
 <style>
+:root {
+  --ink: #2b2431;
+  --muted: #6a6374;
+  --line: #ebe5f2;
+  --paper: #ffffff;
+  --wash: #f8f5fc;
+  --display: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -14,296 +45,582 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background: #fff;
-  color: #444;
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--paper);
 }
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(1100px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* One colour pair per sister: --c is the strong tone, --soft is the pale tint */
+.ichika  { --c: #f3b5c1; --soft: #fdeef1; }
+.nino    { --c: #cfaee6; --soft: #f5ecfb; }
+.miku    { --c: #a9c3ee; --soft: #ebf2fd; }
+.yotsuba { --c: #a9d9b1; --soft: #eaf7ec; }
+.itsuki  { --c: #f3b98c; --soft: #fff1e4; }
 
 /* HEADER */
-header {
-  padding: 22px 15px;
-  text-align: center;
-  background: white;
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
 }
 
-.logo {
-  font-size: 32px;
-  font-weight: bold;
-  letter-spacing: 5px;
-  color: #e89ab3;
-}
-
-header p {
-  color: #999;
-  margin-top: 7px;
-  font-size: 13px;
-}
-
-/* NAVIGATION */
-nav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 25px;
-  padding: 15px;
-  border-top: 1px solid #f3e7ec;
-  border-bottom: 1px solid #f3e7ec;
-}
-
-nav a {
-  text-decoration: none;
-  color: #777;
-  font-size: 14px;
-}
-
-nav a:hover {
-  color: #e89ab3;
-}
-
-/* BANNER */
-.banner {
-  min-height: 300px;
-  margin: 20px;
-  border-radius: 18px;
-  background:
-    linear-gradient(rgba(255,255,255,0.25), rgba(255,255,255,0.65)),
-    url("banner.jpg") center/cover no-repeat;
-  background-color: #f9e7ef;
+.site-header .wrap {
   display: flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 30px;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
 }
 
-.banner-content {
-  background: rgba(255,255,255,0.8);
-  padding: 25px;
-  border-radius: 15px;
-  max-width: 500px;
+.wordmark {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-.banner h1 {
-  color: #d987a5;
-  font-size: 30px;
-  margin-bottom: 12px;
-}
-
-.banner p {
-  color: #777;
-  line-height: 1.6;
-}
-
-/* GENERAL SECTIONS */
-section {
-  padding: 45px 20px;
-  max-width: 1100px;
-  margin: auto;
-}
-
-.section-title {
-  text-align: center;
-  font-size: 25px;
-  color: #d987a5;
-  margin-bottom: 12px;
-}
-
-.section-description {
-  text-align: center;
-  color: #999;
-  margin-bottom: 30px;
-  font-size: 14px;
-}
-
-/* FIVE SISTERS */
-.sisters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+.site-nav {
+  display: flex;
   gap: 22px;
 }
 
-.sister-card {
-  background: white;
-  border: 2px solid var(--accent);
-  border-radius: 15px;
-  padding: 12px;
-  text-align: center;
-  transition: transform 0.2s;
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.95rem;
 }
 
-.sister-card:hover {
-  transform: translateY(-5px);
+.site-nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
-.picture {
-  width: 100%;
-  aspect-ratio: 1 / 1;
+/* HERO */
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 56px 0 36px;
+}
+
+.hero h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 6.4vw, 4.6rem);
+  line-height: 1.1;
+  max-width: 12em;
+}
+
+.hero .lede {
+  margin-top: 18px;
+  max-width: 30em;
+  color: var(--muted);
+}
+
+.hero .jp {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.7rem;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+}
+
+/* FIVE BANDS: the sister selector */
+.bands {
+  --strip: 64px;
+  --tracks: 8fr 1fr 1fr 1fr 1fr;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: var(--tracks);
+  height: calc(var(--strip) * 12);
+  border-radius: 20px;
   overflow: hidden;
-  border-radius: 10px;
-  background: var(--soft);
+  transition: grid-template-rows 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--c);
+}
+
+.band-label {
+  flex: 0 0 var(--strip);
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 0 22px;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
 }
 
-.picture img {
+.band-label:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.band-label:focus-visible {
+  outline-offset: -6px;
+}
+
+.band.is-open .band-label {
+  cursor: default;
+  background: none;
+}
+
+.kanji {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+
+.en {
+  font-size: 1rem;
+}
+
+.band-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 22px 22px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+}
+
+.band.is-open .band-body {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s 0.3s, visibility 0s 0.3s;
+}
+
+.band-body .shot {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 190px;
+}
+
+.role {
+  font-size: 0.9rem;
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+.band-text h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.band-text p:last-child {
+  margin-top: 8px;
+  line-height: 1.65;
+  max-width: 28em;
+}
+
+/* Photo frames, shared by the bands and the belt */
+.shot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--soft);
+  border-radius: 14px;
+}
+
+.shot img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center;
+}
+
+.ph {
+  display: none;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.4rem;
+  color: var(--c);
+  writing-mode: vertical-rl;
+}
+
+.no-img .ph {
   display: block;
 }
 
-.placeholder {
-  color: var(--accent);
-  font-size: 14px;
+@media (min-width: 560px) and (max-width: 1079px) {
+  .band-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .band-body .shot {
+    flex: 0 0 240px;
+    width: 240px;
+    height: 300px;
+  }
+
+  .band-text h3 {
+    font-size: 2rem;
+  }
 }
 
-.sister-card h3 {
-  margin-top: 14px;
-  color: var(--accent);
+@media (min-width: 1080px) {
+  .bands {
+    --strip: calc(100cqw / 12);
+    container-type: inline-size;
+    height: 540px;
+    grid-template-columns: var(--tracks);
+    grid-template-rows: 1fr;
+    transition: grid-template-columns 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .band {
+    flex-direction: row;
+  }
+
+  .band-label {
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0;
+    width: auto;
+    padding: 26px 0;
+  }
+
+  .kanji,
+  .en {
+    writing-mode: vertical-rl;
+  }
+
+  .kanji {
+    font-size: 2rem;
+  }
+
+  .band-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+    min-width: 580px;
+    padding: 28px 36px 28px 12px;
+  }
+
+  .band-body .shot {
+    flex: 0 0 250px;
+    width: 250px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .band-text h3 {
+    font-size: 2.1rem;
+  }
 }
 
-.sister-card p {
+/* SECTIONS */
+.block {
+  padding-top: 96px;
+}
+
+.block h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.block .sub {
   margin-top: 8px;
-  font-size: 13px;
-  color: #888;
-  line-height: 1.5;
-}
-
-/* SISTER COLORS */
-.ichika {
-  --accent: #e9a0ad;
-  --soft: #fff0f2;
-}
-
-.nino {
-  --accent: #bd91d5;
-  --soft: #f6edfb;
-}
-
-.miku {
-  --accent: #8daee0;
-  --soft: #edf4ff;
-}
-
-.yotsuba {
-  --accent: #91c99a;
-  --soft: #effaf0;
-}
-
-.itsuki {
-  --accent: #e8a16e;
-  --soft: #fff4e9;
+  color: var(--muted);
 }
 
 /* PHOTO BELT */
-.photo-belt-section {
-  max-width: none;
+.belt-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pause {
+  flex: 0 0 auto;
+  padding: 6px 16px;
+  background: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.pause:hover {
+  background: var(--wash);
+}
+
+.belt-viewport {
+  margin-top: 28px;
   overflow: hidden;
-  padding: 35px 0;
 }
 
-.photo-belt-section .section-title,
-.photo-belt-section .section-description {
-  padding: 0 20px;
-}
-
-.photo-belt {
-  width: 100%;
-  overflow: hidden;
-}
-
-.photo-track {
+.belt-track {
   display: flex;
   width: max-content;
-  animation: conveyor 25s linear infinite;
+  animation: belt 45s linear infinite;
 }
 
-.photo-track img {
-  width: 180px;
-  height: 180px;
-  object-fit: contain;
-  background: #fff4f7;
-  border-radius: 14px;
-  flex-shrink: 0;
-  margin-right: 18px;
+.belt-track .shot {
+  flex: 0 0 auto;
+  width: 200px;
+  height: 260px;
+  margin-right: 16px;
 }
 
-.photo-belt:hover .photo-track {
+.belt-viewport:hover .belt-track,
+.belt-viewport:focus-within .belt-track,
+.belt.paused .belt-track {
   animation-play-state: paused;
 }
 
-@keyframes conveyor {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
+@keyframes belt {
+  to { transform: translateX(-50%); }
 }
 
 /* GALLERY */
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 160px;
+  gap: 12px;
+  margin-top: 28px;
 }
 
-.gallery-box {
-  aspect-ratio: 1 / 1;
-  border-radius: 12px;
-  background: #fff2f6;
-  border: 2px dashed #edc3d2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #d99bb0;
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
   overflow: hidden;
+  background: var(--soft);
+  border: 0;
+  border-radius: 14px;
+  cursor: zoom-in;
 }
 
-.gallery-box img {
+.tile.no-img {
+  cursor: default;
+}
+
+.tile img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+}
+
+.t1 { grid-column: span 2; grid-row: span 2; }
+.t4 { grid-column: span 2; }
+
+@media (min-width: 760px) {
+  .gallery {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 190px;
+    gap: 16px;
+  }
+
+  .t1 { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .t2 { grid-column: 3; grid-row: 1; }
+  .t3 { grid-column: 4; grid-row: 1; }
+  .t4 { grid-column: 3 / 5; grid-row: 2; }
+  .t5 { grid-column: 1 / 3; grid-row: 3; }
+  .t6 { grid-column: 3 / 5; grid-row: 3; }
+}
+
+dialog {
+  margin: auto;
+  padding: 0;
+  max-width: 94vw;
+  max-height: 94vh;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+}
+
+dialog::backdrop {
+  background: rgba(32, 24, 40, 0.82);
+}
+
+dialog img {
+  max-width: 94vw;
+  max-height: 82vh;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.close {
+  position: absolute;
+  top: -46px;
+  right: 0;
+  padding: 8px 18px;
+  background: #fff;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
 }
 
 /* ABOUT */
-.about {
-  text-align: center;
-  line-height: 1.8;
-  color: #888;
-  max-width: 650px;
-  margin: auto;
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.about-grid p {
+  max-width: 34em;
+}
+
+.about-grid p + p {
+  margin-top: 1em;
+}
+
+@media (min-width: 760px) {
+  .about-grid {
+    grid-template-columns: 1fr 1.5fr;
+    gap: 56px;
+  }
 }
 
 /* FOOTER */
-footer {
-  margin-top: 30px;
-  padding: 25px 15px;
-  text-align: center;
-  background: #fff4f7;
-  color: #c58da1;
-  font-size: 13px;
+.site-footer {
+  margin-top: 96px;
 }
 
-@media (max-width: 500px) {
-  .banner {
-    min-height: 240px;
-    margin: 12px;
+.five {
+  display: flex;
+  height: 8px;
+}
+
+.five span {
+  flex: 1;
+  background: var(--c);
+}
+
+.site-footer .wrap {
+  padding: 28px 0 44px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.site-footer p {
+  max-width: 44em;
+}
+
+/* SMALL SCREENS */
+@media (max-width: 559px) {
+  .site-nav {
+    gap: 16px;
   }
 
-  .banner h1 {
-    font-size: 23px;
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 36px 0 28px;
   }
 
-  nav {
-    gap: 15px;
+  .hero .jp {
+    writing-mode: horizontal-tb;
+    font-size: 1.3rem;
+  }
+
+  .block {
+    padding-top: 72px;
+  }
+
+  .block h2 {
+    font-size: 1.7rem;
+  }
+
+  .belt-track .shot {
+    width: 160px;
+    height: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bands,
+  .band-body,
+  .band.is-open .band-body {
+    transition: none;
+  }
+
+  .belt-track {
+    animation: none;
+  }
+
+  .belt-viewport {
+    overflow-x: auto;
+  }
+
+  .dup {
+    display: none;
   }
 }
 </style>
@@ -311,121 +628,276 @@ footer {
 
 <body>
 
-<header>
-  <div class="logo">NIKOED</div>
-  <p>A little place for the five Nakano sisters.</p>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="#top">NIKOED</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#sisters">Sisters</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
 </header>
 
-<nav>
-  <a href="#home">Home</a>
-  <a href="#sisters">The Quintuplets</a>
-  <a href="#gallery">Gallery</a>
-  <a href="#about">About</a>
-</nav>
+<main id="top">
+  <div class="wrap">
 
-<div class="banner" id="home">
-  <div class="banner-content">
-    <h1>The Quintessential Quintuplets</h1>
-    <p>Five sisters, five personalities, and countless unforgettable memories.</p>
+    <section class="hero">
+      <div>
+        <h1>The Quintessential Quintuplets</h1>
+        <p class="lede">A fan site for the five Nakano sisters. Select a sister to meet her.</p>
+      </div>
+      <p class="jp" lang="ja">五等分の花嫁</p>
+    </section>
+
+    <section id="sisters" aria-labelledby="sisters-title">
+      <h2 class="sr-only" id="sisters-title">The five sisters</h2>
+
+      <div class="bands" id="bands">
+
+        <article class="band ichika is-open">
+          <button class="band-label" type="button" aria-expanded="true" aria-controls="body-ichika">
+            <span class="kanji" lang="ja">一花</span>
+            <span class="en">Ichika</span>
+          </button>
+          <div class="band-body" id="body-ichika">
+            <div class="shot ichika">
+              <span class="ph" lang="ja" aria-hidden="true">一花</span>
+              <img src="Ichika.jpg" alt="Ichika Nakano" onerror="miss(this)">
+            </div>
+            <div class="band-text">
+              <p class="role">Eldest sister</p>
+              <h3>Ichika Nakano</h3>
+              <p>The eldest sister, an aspiring actress with a playful personality.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="band nino">
+          <button class="band-label" type="button" aria-expanded="false" aria-controls="body-nino">
+            <span class="kanji" lang="ja">二乃</span>
+            <span class="en">Nino</span>
+          </button>
+          <div class="band-body" id="body-nino">
+            <div class="shot nino">
+              <span class="ph" lang="ja" aria-hidden="true">二乃</span>
+              <img src="Nino.jpg" alt="Nino Nakano" onerror="miss(this)">
+            </div>
+            <div class="band-text">
+              <p class="role">Second sister</p>
+              <h3>Nino Nakano</h3>
+              <p>Confident, fashionable, and fiercely protective of her sisters.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="band miku">
+          <button class="band-label" type="button" aria-expanded="false" aria-controls="body-miku">
+            <span class="kanji" lang="ja">三玖</span>
+            <span class="en">Miku</span>
+          </button>
+          <div class="band-body" id="body-miku">
+            <div class="shot miku">
+              <span class="ph" lang="ja" aria-hidden="true">三玖</span>
+              <img src="Miku.jpg" alt="Miku Nakano" onerror="miss(this)">
+            </div>
+            <div class="band-text">
+              <p class="role">Third sister</p>
+              <h3>Miku Nakano</h3>
+              <p>A quiet history enthusiast with a sweet personality.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="band yotsuba">
+          <button class="band-label" type="button" aria-expanded="false" aria-controls="body-yotsuba">
+            <span class="kanji" lang="ja">四葉</span>
+            <span class="en">Yotsuba</span>
+          </button>
+          <div class="band-body" id="body-yotsuba">
+            <div class="shot yotsuba">
+              <span class="ph" lang="ja" aria-hidden="true">四葉</span>
+              <img src="Yotsuba.jpg" alt="Yotsuba Nakano" onerror="miss(this)">
+            </div>
+            <div class="band-text">
+              <p class="role">Fourth sister</p>
+              <h3>Yotsuba Nakano</h3>
+              <p>Energetic, cheerful, and always ready to help others.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="band itsuki">
+          <button class="band-label" type="button" aria-expanded="false" aria-controls="body-itsuki">
+            <span class="kanji" lang="ja">五月</span>
+            <span class="en">Itsuki</span>
+          </button>
+          <div class="band-body" id="body-itsuki">
+            <div class="shot itsuki">
+              <span class="ph" lang="ja" aria-hidden="true">五月</span>
+              <img src="Itsuki.jpg" alt="Itsuki Nakano" onerror="miss(this)">
+            </div>
+            <div class="band-text">
+              <p class="role">Youngest sister</p>
+              <h3>Itsuki Nakano</h3>
+              <p>The youngest sister, hardworking and fond of good food.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="block belt" id="belt" aria-labelledby="belt-title">
+      <div class="belt-head">
+        <div>
+          <h2 id="belt-title">Sisters on repeat</h2>
+          <p class="sub">A never-ending collection of memories.</p>
+        </div>
+        <button class="pause" id="pause" type="button">Pause</button>
+      </div>
+    </section>
+
   </div>
-</div>
 
-<section id="sisters">
-  <h2 class="section-title">The Nakano Quintuplets</h2>
-  <p class="section-description">Meet the five sisters!</p>
+  <!-- The belt runs edge to edge, so it sits outside the centered wrapper -->
+  <div class="belt" id="belt-run">
+    <div class="belt-viewport">
+      <div class="belt-track">
 
-  <div class="sisters">
+        <div class="shot ichika"><span class="ph" lang="ja" aria-hidden="true">一花</span><img src="Ichika.jpg" alt="Ichika" onerror="miss(this)"></div>
+        <div class="shot nino"><span class="ph" lang="ja" aria-hidden="true">二乃</span><img src="Nino.jpg" alt="Nino" onerror="miss(this)"></div>
+        <div class="shot miku"><span class="ph" lang="ja" aria-hidden="true">三玖</span><img src="Miku.jpg" alt="Miku" onerror="miss(this)"></div>
+        <div class="shot yotsuba"><span class="ph" lang="ja" aria-hidden="true">四葉</span><img src="Yotsuba.jpg" alt="Yotsuba" onerror="miss(this)"></div>
+        <div class="shot itsuki"><span class="ph" lang="ja" aria-hidden="true">五月</span><img src="Itsuki.jpg" alt="Itsuki" onerror="miss(this)"></div>
 
-    <div class="sister-card ichika">
-      <div class="picture">
-        <div class="placeholder">Ichika's picture</div>
+        <!-- Second copy makes the loop seamless -->
+        <div class="shot ichika dup" aria-hidden="true"><span class="ph" lang="ja">一花</span><img src="Ichika.jpg" alt="" onerror="miss(this)"></div>
+        <div class="shot nino dup" aria-hidden="true"><span class="ph" lang="ja">二乃</span><img src="Nino.jpg" alt="" onerror="miss(this)"></div>
+        <div class="shot miku dup" aria-hidden="true"><span class="ph" lang="ja">三玖</span><img src="Miku.jpg" alt="" onerror="miss(this)"></div>
+        <div class="shot yotsuba dup" aria-hidden="true"><span class="ph" lang="ja">四葉</span><img src="Yotsuba.jpg" alt="" onerror="miss(this)"></div>
+        <div class="shot itsuki dup" aria-hidden="true"><span class="ph" lang="ja">五月</span><img src="Itsuki.jpg" alt="" onerror="miss(this)"></div>
+
       </div>
-      <h3>Ichika Nakano</h3>
-      <p>The eldest sister, an aspiring actress with a playful personality.</p>
-    </div>
-
-    <div class="sister-card nino">
-      <div class="picture">
-        <div class="placeholder">Nino's picture</div>
-      </div>
-      <h3>Nino Nakano</h3>
-      <p>Confident, fashionable, and fiercely protective of her sisters.</p>
-    </div>
-
-    <div class="sister-card miku">
-      <div class="picture">
-        <div class="placeholder">Miku's picture</div>
-      </div>
-      <h3>Miku Nakano</h3>
-      <p>A quiet history enthusiast with a sweet personality.</p>
-    </div>
-
-    <div class="sister-card yotsuba">
-      <div class="picture">
-        <div class="placeholder">Yotsuba's picture</div>
-      </div>
-      <h3>Yotsuba Nakano</h3>
-      <p>Energetic, cheerful, and always ready to help others.</p>
-    </div>
-
-    <div class="sister-card itsuki">
-      <div class="picture">
-        <img src="Itsuki.jpg" alt="Itsuki Nakano">
-      </div>
-      <h3>Itsuki Nakano</h3>
-      <p>The youngest sister, hardworking and fond of good food.</p>
-    </div>
-
-  </div>
-</section>
-
-<section class="photo-belt-section">
-  <h2 class="section-title">Sisters on Repeat</h2>
-  <p class="section-description">A never-ending collection of memories.</p>
-
-  <div class="photo-belt">
-    <div class="photo-track">
-
-      <img src="Itsuki.jpg" alt="Itsuki">
-      <img src="Nino.jpg" alt="Nino">
-      <img src="Miku.jpg" alt="Miku">
-      <img src="Yotsuba.jpg" alt="Yotsuba">
-      <img src="Ichika.jpg" alt="Ichika">
-
-      <!-- Duplicate images for seamless looping -->
-      <img src="Itsuki.jpg" alt="Itsuki">
-      <img src="Nino.jpg" alt="Nino">
-      <img src="Miku.jpg" alt="Miku">
-      <img src="Yotsuba.jpg" alt="Yotsuba">
-      <img src="Ichika.jpg" alt="Ichika">
-
     </div>
   </div>
-</section>
 
-<section id="gallery">
-  <h2 class="section-title">Gallery</h2>
-  <p class="section-description">Favorite moments of the five sisters.</p>
+  <div class="wrap">
 
-  <div class="gallery">
-    <div class="gallery-box">Picture 01</div>
-    <div class="gallery-box">Picture 02</div>
-    <div class="gallery-box">Picture 03</div>
-    <div class="gallery-box">Picture 04</div>
+    <section class="block" id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Gallery</h2>
+      <p class="sub">Favorite moments of the five sisters.</p>
+
+      <div class="gallery">
+        <button class="tile t1 ichika" type="button" aria-label="Open photo 1">
+          <span class="ph" lang="ja" aria-hidden="true">一</span>
+          <img src="gallery-01.jpg" alt="Gallery photo 1" loading="lazy" onerror="miss(this)">
+        </button>
+        <button class="tile t2 nino" type="button" aria-label="Open photo 2">
+          <span class="ph" lang="ja" aria-hidden="true">二</span>
+          <img src="gallery-02.jpg" alt="Gallery photo 2" loading="lazy" onerror="miss(this)">
+        </button>
+        <button class="tile t3 miku" type="button" aria-label="Open photo 3">
+          <span class="ph" lang="ja" aria-hidden="true">三</span>
+          <img src="gallery-03.jpg" alt="Gallery photo 3" loading="lazy" onerror="miss(this)">
+        </button>
+        <button class="tile t4 yotsuba" type="button" aria-label="Open photo 4">
+          <span class="ph" lang="ja" aria-hidden="true">四</span>
+          <img src="gallery-04.jpg" alt="Gallery photo 4" loading="lazy" onerror="miss(this)">
+        </button>
+        <button class="tile t5 itsuki" type="button" aria-label="Open photo 5">
+          <span class="ph" lang="ja" aria-hidden="true">五</span>
+          <img src="gallery-05.jpg" alt="Gallery photo 5" loading="lazy" onerror="miss(this)">
+        </button>
+        <button class="tile t6 ichika" type="button" aria-label="Open photo 6">
+          <span class="ph" lang="ja" aria-hidden="true">花</span>
+          <img src="gallery-06.jpg" alt="Gallery photo 6" loading="lazy" onerror="miss(this)">
+        </button>
+      </div>
+    </section>
+
+    <section class="block" id="about" aria-labelledby="about-title">
+      <div class="about-grid">
+        <h2 id="about-title">About NIKOED</h2>
+        <div>
+          <p>NIKOED is a fan-made site for The Quintessential Quintuplets, the manga by Negi Haruba. In Japan the series is called 五等分の花嫁 (Gotōbun no Hanayome).</p>
+          <p>The sisters are listed above in birth order, and their names carry the numbers one through five: 一花, 二乃, 三玖, 四葉 and 五月.</p>
+        </div>
+      </div>
+    </section>
+
   </div>
-</section>
+</main>
 
-<section id="about">
-  <h2 class="section-title">About NIKOED</h2>
-  <p class="about">
-    NIKOED is a fan-made website dedicated to The Quintessential Quintuplets.
-    A little corner of the internet made for fans who love the five Nakano sisters!
-  </p>
-</section>
+<dialog id="lightbox" aria-label="Photo viewer">
+  <button class="close" type="button">Close</button>
+  <img alt="">
+</dialog>
 
-<footer>
-  NIKOED — Made with love for the Nakano Quintuplets.
+<footer class="site-footer">
+  <div class="five" aria-hidden="true">
+    <span class="ichika"></span>
+    <span class="nino"></span>
+    <span class="miku"></span>
+    <span class="yotsuba"></span>
+    <span class="itsuki"></span>
+  </div>
+  <div class="wrap">
+    <p>NIKOED is an unofficial fan site. The Quintessential Quintuplets and its characters belong to Negi Haruba and the series' publishers.</p>
+  </div>
 </footer>
 
+<script>
+(function () {
+  /* Sister bands: one open at a time */
+  var bands = document.getElementById('bands');
+  var items = Array.prototype.slice.call(bands.querySelectorAll('.band'));
+
+  function select(n) {
+    bands.style.setProperty('--tracks', items.map(function (_, i) {
+      return i === n ? '8fr' : '1fr';
+    }).join(' '));
+    items.forEach(function (band, i) {
+      var open = i === n;
+      band.classList.toggle('is-open', open);
+      band.querySelector('.band-label').setAttribute('aria-expanded', open);
+    });
+  }
+
+  items.forEach(function (band, i) {
+    band.querySelector('.band-label').addEventListener('click', function () { select(i); });
+  });
+
+  /* Photo belt: the heading and the belt share one "paused" state */
+  var beltHead = document.getElementById('belt');
+  var beltRun = document.getElementById('belt-run');
+  var pauseBtn = document.getElementById('pause');
+
+  pauseBtn.addEventListener('click', function () {
+    var paused = beltRun.classList.toggle('paused');
+    beltHead.classList.toggle('paused', paused);
+    pauseBtn.textContent = paused ? 'Play' : 'Pause';
+  });
+
+  /* Gallery lightbox */
+  var box = document.getElementById('lightbox');
+  var boxImg = box.querySelector('img');
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (tile) {
+    tile.addEventListener('click', function () {
+      var img = tile.querySelector('img');
+      if (!img) return;
+      boxImg.src = img.currentSrc || img.src;
+      boxImg.alt = img.alt;
+      box.showModal();
+    });
+  });
+
+  box.addEventListener('click', function (e) {
+    if (e.target === box || e.target.closest('.close')) box.close();
+  });
+})();
+</script>
+
 </body>
-</html>
+  </html>
