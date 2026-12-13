@@ -417,6 +417,7 @@ button {
 
 .belt-track {
   --belt-shift: 0px;
+  --belt-h: 286px;
   display: flex;
   width: max-content;
   padding: 0 20px;
@@ -425,9 +426,20 @@ button {
 
 .belt-track .shot {
   flex: 0 0 auto;
-  width: 200px;
-  height: 260px;
+  width: auto;
+  height: var(--belt-h);
   margin-right: 16px;
+}
+
+/* The picture sets the box width: full height, natural proportions, never cropped */
+.belt-track .shot img {
+  width: auto;
+  max-width: none;
+  height: var(--belt-h);
+}
+
+.belt-track .shot.no-img {
+  width: calc(var(--belt-h) * 0.77);
 }
 
 .belt-viewport:hover .belt-track,
@@ -670,9 +682,8 @@ dialog img {
     font-size: 1.7rem;
   }
 
-  .belt-track .shot {
-    width: 160px;
-    height: 210px;
+  .belt-track {
+    --belt-h: 231px;
   }
 }
 
@@ -1083,7 +1094,11 @@ var GALLERY_SQUARES = 6;
   for (var i = 0; i < beltCount; i++) {
     var frame = document.createElement('div');
     frame.className = 'shot ' + colors[i % 5];
-    fill(frame, BELT_PHOTOS[i], i + 1, 'Photo ' + (i + 1));
+    var beltImg = fill(frame, BELT_PHOTOS[i], i + 1, 'Photo ' + (i + 1));
+    if (beltImg) {
+      beltImg.addEventListener('load', measureBelt);
+      beltImg.addEventListener('error', function () { setTimeout(measureBelt, 0); });
+    }
     track.appendChild(frame);
   }
 
@@ -1094,6 +1109,7 @@ var GALLERY_SQUARES = 6;
   }
   measureBelt();
   window.addEventListener('resize', measureBelt);
+  window.addEventListener('load', measureBelt);
 
   /* Gallery */
   var grid = document.getElementById('gallery-grid');
