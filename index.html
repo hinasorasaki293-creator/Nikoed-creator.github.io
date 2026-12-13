@@ -64,9 +64,9 @@ body::before {
   inset: -24px;
   z-index: -1;
   background:
-    linear-gradient(rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.68)),
+    linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.22)),
     url("QQTBG.jpg") center / cover no-repeat;
-  filter: blur(6px);
+  filter: blur(6px) brightness(1.12) saturate(1.05);
   pointer-events: none;
 }
 
@@ -153,18 +153,22 @@ button {
 
 /* HERO */
 .hero {
+  min-height: clamp(250px, 38vw, 420px);
+  display: flex;
+  align-items: flex-end;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0) 75%),
+    url("QQTBANNER.jpg") center / cover no-repeat;
+  background-color: var(--wash);
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-inner {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px;
-  min-height: 300px;
-  margin: 24px 0;
-  padding: 48px 40px;
-  border-radius: 20px;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.4)),
-    url("QQTBANNER.jpg") center / cover no-repeat;
-  background-color: var(--wash);
+  padding-block: 48px;
 }
 
 .hero h1 {
@@ -405,7 +409,13 @@ button {
 
 .block .sub {
   margin-top: 8px;
-  color: var(--muted);
+  color: #4f4859;
+}
+
+/* A soft white glow keeps text readable on top of the background picture */
+.block,
+.site-footer .wrap {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
 }
 
 /* PHOTO BELT */
@@ -465,6 +475,60 @@ button {
 @keyframes belt {
   from { transform: translateX(-50%); }
   to { transform: translateX(0); }
+}
+
+/* PROFILES: picture on the right, then left, then right... */
+.profiles {
+  display: grid;
+  gap: 64px;
+  margin-top: 40px;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.profile .shot {
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+}
+
+.profile .shot img {
+  object-fit: cover;
+}
+
+.profile-text {
+  padding-left: 18px;
+  border-left: 4px solid var(--c);
+}
+
+.profile-text h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+
+.profile-text p:last-child {
+  margin-top: 10px;
+  max-width: 30em;
+}
+
+@media (min-width: 760px) {
+  .profile {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
+
+  .profile:nth-child(odd) .shot { grid-column: 2; grid-row: 1; justify-self: end; }
+  .profile:nth-child(odd) .profile-text { grid-column: 1; grid-row: 1; }
+  .profile:nth-child(even) .shot { grid-column: 1; grid-row: 1; justify-self: start; }
+  .profile:nth-child(even) .profile-text { grid-column: 2; grid-row: 1; }
 }
 
 /* GALLERY */
@@ -605,69 +669,86 @@ dialog img {
   max-width: 44em;
 }
 
-/* LIQUID GLASS SCROLL BAR */
-.glass-bar {
-  --thumb: 68px;
-  --p: 0;
+/* LIQUID GLASS DOCK */
+.dock {
+  --i: 0;
   position: fixed;
   left: 50%;
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 30;
-  width: min(340px, 100% - 40px);
-  height: 48px;
-  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: min(380px, 100% - 24px);
+  height: 68px;
+  padding: 6px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.2));
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.22));
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
   box-shadow:
     0 0 0 1px rgba(43, 36, 49, 0.08),
-    0 12px 32px rgba(70, 50, 110, 0.22),
+    0 14px 34px rgba(70, 50, 110, 0.24),
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
     inset 0 -2px 4px rgba(255, 255, 255, 0.4);
-  touch-action: none;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
-.glass-bar:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 4px;
-}
-
-/* The five sister colours fill in behind the thumb as you scroll */
-.glass-bar .fill {
+/* The glass bubble that slides to the button you pressed */
+.dock-pill {
   position: absolute;
-  inset: 4px;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
   border-radius: 999px;
-  background: linear-gradient(90deg, #f3b5c1, #cfaee6, #a9c3ee, #a9d9b1, #f3b98c);
-  opacity: 0.85;
-  clip-path: inset(0 calc(100% - (var(--p) * (100% - var(--thumb)) + var(--thumb))) 0 0 round 999px);
-}
-
-.glass-bar .thumb {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: calc(4px + var(--p) * (100% - 8px - var(--thumb)));
-  width: var(--thumb);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.38));
-  -webkit-backdrop-filter: blur(6px) saturate(160%);
-  backdrop-filter: blur(6px) saturate(160%);
+  transform: translateX(calc(var(--i) * 100%));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.42));
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.8),
-    0 4px 14px rgba(70, 50, 110, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 4px 14px rgba(70, 50, 110, 0.28),
     inset 0 2px 2px #fff,
-    inset 0 -3px 6px rgba(120, 100, 170, 0.18);
-  transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.4, 1);
+    inset 0 -3px 6px rgba(120, 100, 170, 0.2);
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.4, 1);
 }
 
-.glass-bar.is-dragging .thumb,
-.glass-bar:focus-visible .thumb {
-  transform: scale(1.1, 1.16);
+.dock-btn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 999px;
+  color: #5a5365;
+  font-size: 0.66rem;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.4, 1), color 0.2s;
+}
+
+.dock-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-btn[aria-current="true"] {
+  color: var(--ink);
+}
+
+.dock-btn:active {
+  transform: scale(0.88);
+}
+
+.dock-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
 }
 
 /* SMALL SCREENS */
@@ -677,11 +758,18 @@ dialog img {
   }
 
   .hero {
+    min-height: 270px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.85) 82%),
+      url("QQTBANNER.jpg") center / cover no-repeat;
+    background-color: var(--wash);
+  }
+
+  .hero-inner {
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
-    min-height: 240px;
-    padding: 32px 22px;
+    padding-block: 28px;
   }
 
   .hero .jp {
@@ -725,7 +813,8 @@ dialog img {
     display: none;
   }
 
-  .glass-bar .thumb {
+  .dock-pill,
+  .dock-btn {
     transition: none;
   }
 }
@@ -746,15 +835,17 @@ dialog img {
 </header>
 
 <main id="top">
-  <div class="wrap">
-
-    <section class="hero">
+  <section class="hero">
+    <div class="wrap hero-inner">
       <div>
         <h1>The Quintessential Quintuplets</h1>
         <p class="lede">A fan site for the five Nakano sisters. Select a sister to meet her.</p>
       </div>
       <p class="jp" lang="ja">五等分の花嫁</p>
-    </section>
+    </div>
+  </section>
+
+  <div class="wrap">
 
     <section id="sisters" aria-labelledby="sisters-title">
       <h2 class="sr-only" id="sisters-title">The five sisters</h2>
@@ -860,6 +951,58 @@ dialog img {
 
   <div class="wrap">
 
+    <section class="block" id="profiles" aria-labelledby="profiles-title">
+      <h2 id="profiles-title">The sisters, one by one</h2>
+      <p class="sub">A closer look at each of them.</p>
+
+      <div class="profiles">
+        <article class="profile yotsuba">
+          <div class="shot yotsuba" data-alt="Yotsuba Nakano"></div>
+          <div class="profile-text">
+            <p class="role">Fourth sister</p>
+            <h3>Yotsuba Nakano <span lang="ja">四葉</span></h3>
+            <p>Cheerful and athletic, Yotsuba is always the first to volunteer. She joins clubs and teams just to lend a hand, and her good mood is catching.</p>
+          </div>
+        </article>
+
+        <article class="profile itsuki">
+          <div class="shot itsuki" data-alt="Itsuki Nakano"></div>
+          <div class="profile-text">
+            <p class="role">Youngest sister</p>
+            <h3>Itsuki Nakano <span lang="ja">五月</span></h3>
+            <p>Earnest and hardworking, Itsuki takes everything seriously, studying included. She also has a big appetite and never says no to good food.</p>
+          </div>
+        </article>
+
+        <article class="profile miku">
+          <div class="shot miku" data-alt="Miku Nakano"></div>
+          <div class="profile-text">
+            <p class="role">Third sister</p>
+            <h3>Miku Nakano <span lang="ja">三玖</span></h3>
+            <p>Quiet and shy, Miku keeps her feelings close. She loves history, especially the Sengoku era, and her headphones are never far away.</p>
+          </div>
+        </article>
+
+        <article class="profile nino">
+          <div class="shot nino" data-alt="Nino Nakano"></div>
+          <div class="profile-text">
+            <p class="role">Second sister</p>
+            <h3>Nino Nakano <span lang="ja">二乃</span></h3>
+            <p>Confident and fashionable, Nino speaks her mind and looks out for her sisters fiercely. She is also a very good cook.</p>
+          </div>
+        </article>
+
+        <article class="profile ichika">
+          <div class="shot ichika" data-alt="Ichika Nakano"></div>
+          <div class="profile-text">
+            <p class="role">Eldest sister</p>
+            <h3>Ichika Nakano <span lang="ja">一花</span></h3>
+            <p>The eldest, an aspiring actress with a playful side. She likes to tease, and she often plays the big sister for the rest of them.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="block" id="gallery" aria-labelledby="gallery-title">
       <h2 id="gallery-title">Gallery</h2>
       <p class="sub">Favorite moments of the five sisters.</p>
@@ -881,10 +1024,29 @@ dialog img {
   </div>
 </main>
 
-<div class="glass-bar" id="scrollbar" role="scrollbar" aria-orientation="horizontal" aria-controls="top" aria-label="Page scroll" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-  <div class="fill"></div>
-  <div class="thumb"></div>
-</div>
+<nav class="dock" id="dock" aria-label="Quick navigation">
+  <span class="dock-pill" aria-hidden="true"></span>
+  <a class="dock-btn" href="#top" aria-current="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>
+    <span>Home</span>
+  </a>
+  <a class="dock-btn" href="#sisters">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14c2.6 0 4.5 1.7 4.5 4.2"/></svg>
+    <span>Sisters</span>
+  </a>
+  <a class="dock-btn" href="#profiles">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>
+    <span>Explanation</span>
+  </a>
+  <a class="dock-btn" href="#gallery">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg>
+    <span>Gallery</span>
+  </a>
+  <a class="dock-btn" href="#about">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8v.01"/></svg>
+    <span>About</span>
+  </a>
+</nav>
 
 <dialog id="lightbox" aria-label="Photo viewer">
   <button class="close" type="button">Close</button>
@@ -954,77 +1116,62 @@ dialog img {
     if (e.target === box || e.target.closest('.close')) box.close();
   });
 
-  /* Liquid glass scroll bar: shows progress, drag or tap to jump */
-  var bar = document.getElementById('scrollbar');
-  var thumb = bar.querySelector('.thumb');
-  var root = document.documentElement;
-  var dragging = false;
+  /* Liquid glass dock: press a button to jump, and the bubble follows the page */
+  var dock = document.getElementById('dock');
+  var dockLinks = Array.prototype.slice.call(dock.querySelectorAll('.dock-btn'));
+  var dockTargets = dockLinks.map(function (a) {
+    var id = a.getAttribute('href').slice(1);
+    return id === 'top' ? null : document.getElementById(id);
+  });
+  var lockUntil = 0;
   var ticking = false;
 
-  function maxScroll() {
-    return Math.max(1, root.scrollHeight - window.innerHeight);
+  function setActive(n) {
+    dock.style.setProperty('--i', n);
+    dockLinks.forEach(function (a, i) {
+      if (i === n) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
   }
 
-  function jump(y) {
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, y);
-    root.style.scrollBehavior = '';
-  }
-
-  function paint() {
+  function spy() {
     ticking = false;
-    var p = Math.min(1, Math.max(0, window.scrollY / maxScroll()));
-    bar.style.setProperty('--p', p);
-    bar.setAttribute('aria-valuenow', Math.round(p * 100));
-  }
-
-  function scrollToPointer(e) {
-    var r = bar.getBoundingClientRect();
-    var pad = 4;
-    var tw = thumb.offsetWidth;
-    var p = (e.clientX - r.left - pad - tw / 2) / (r.width - pad * 2 - tw);
-    jump(Math.min(1, Math.max(0, p)) * maxScroll());
-  }
-
-  function endDrag() {
-    dragging = false;
-    bar.classList.remove('is-dragging');
+    if (Date.now() < lockUntil) return;
+    var line = window.innerHeight * 0.45;
+    var active = 0;
+    dockTargets.forEach(function (el, i) {
+      if (el && el.getBoundingClientRect().top <= line) active = i;
+    });
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) active = dockLinks.length - 1;
+    setActive(active);
   }
 
   window.addEventListener('scroll', function () {
     if (!ticking) {
       ticking = true;
-      requestAnimationFrame(paint);
+      requestAnimationFrame(spy);
     }
   }, { passive: true });
-  window.addEventListener('resize', paint);
+  window.addEventListener('resize', spy);
 
-  bar.addEventListener('pointerdown', function (e) {
-    dragging = true;
-    bar.classList.add('is-dragging');
-    bar.setPointerCapture(e.pointerId);
-    scrollToPointer(e);
+  dockLinks.forEach(function (a, i) {
+    a.addEventListener('click', function () {
+      setActive(i);
+      lockUntil = Date.now() + 900;
+      setTimeout(spy, 950);
+    });
   });
-  bar.addEventListener('pointermove', function (e) {
-    if (dragging) scrollToPointer(e);
-  });
-  bar.addEventListener('pointerup', endDrag);
-  bar.addEventListener('pointercancel', endDrag);
 
-  bar.addEventListener('keydown', function (e) {
-    var step = window.innerHeight * 0.25;
-    var y = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') y = window.scrollY + step;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') y = window.scrollY - step;
-    if (e.key === 'Home') y = 0;
-    if (e.key === 'End') y = maxScroll();
-    if (y !== null) {
+  /* Anything that points to the top scrolls all the way up */
+  Array.prototype.forEach.call(document.querySelectorAll('a[href="#top"]'), function (a) {
+    a.addEventListener('click', function (e) {
       e.preventDefault();
-      jump(Math.min(maxScroll(), Math.max(0, y)));
-    }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   });
 
-  paint();
+  spy();
 })();
 </script>
 
@@ -1055,10 +1202,21 @@ var SISTER_PHOTOS = [
    Add more names to make the strip longer. */
 var BELT_PHOTOS = [
   "Ninobelt.jpg",
-  "Miku.jpg",
+  "Mikubelt.jpg",
   "Yotsubabelt.jpg",
-  "Itsuki.jpg",
+  "Itsukibelt.jpg",
   "Ichikabelt.jpg",
+];
+
+/* The five "one by one" pictures, in this order:
+   Yotsuba, Itsuki, Miku, Nino, Ichika.
+   The first goes on the right, the next on the left, and so on. */
+var PROFILE_PHOTOS = [
+  // "Yotsubaprofile.jpg",
+  // "Itsukiprofile.jpg",
+  // "Mikuprofile.jpg",
+  // "Ninoprofile.jpg",
+  // "Ichikaprofile.jpg",
 ];
 
 /* The gallery grid. Add more names than squares and extra squares appear. */
@@ -1100,6 +1258,11 @@ var GALLERY_SQUARES = 6;
   /* Sister photos */
   Array.prototype.forEach.call(document.querySelectorAll('.band-body .shot'), function (frame, i) {
     fill(frame, SISTER_PHOTOS[i], i + 1, frame.getAttribute('data-alt') || '');
+  });
+
+  /* "One by one" pictures */
+  Array.prototype.forEach.call(document.querySelectorAll('.profile .shot'), function (frame, i) {
+    fill(frame, PROFILE_PHOTOS[i], i + 1, frame.getAttribute('data-alt') || '');
   });
 
   /* Photo belt: the pictures slide to the right in an endless loop. The list is
