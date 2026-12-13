@@ -559,13 +559,78 @@ dialog img {
 }
 
 .site-footer .wrap {
-  padding: 28px 0 44px;
+  padding: 28px 0 100px;
   font-size: 0.9rem;
   color: var(--muted);
 }
 
 .site-footer p {
   max-width: 44em;
+}
+
+/* LIQUID GLASS SCROLL BAR */
+.glass-bar {
+  --thumb: 68px;
+  --p: 0;
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: min(340px, 100% - 40px);
+  height: 48px;
+  padding: 4px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.2));
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    0 0 0 1px rgba(43, 36, 49, 0.08),
+    0 12px 32px rgba(70, 50, 110, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.4);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.glass-bar:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* The five sister colours fill in behind the thumb as you scroll */
+.glass-bar .fill {
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3b5c1, #cfaee6, #a9c3ee, #a9d9b1, #f3b98c);
+  opacity: 0.85;
+  clip-path: inset(0 calc(100% - (var(--p) * (100% - var(--thumb)) + var(--thumb))) 0 0 round 999px);
+}
+
+.glass-bar .thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: calc(4px + var(--p) * (100% - 8px - var(--thumb)));
+  width: var(--thumb);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.38));
+  -webkit-backdrop-filter: blur(6px) saturate(160%);
+  backdrop-filter: blur(6px) saturate(160%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 4px 14px rgba(70, 50, 110, 0.3),
+    inset 0 2px 2px #fff,
+    inset 0 -3px 6px rgba(120, 100, 170, 0.18);
+  transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.4, 1);
+}
+
+.glass-bar.is-dragging .thumb,
+.glass-bar:focus-visible .thumb {
+  transform: scale(1.1, 1.16);
 }
 
 /* SMALL SCREENS */
@@ -621,6 +686,10 @@ dialog img {
 
   .dup {
     display: none;
+  }
+
+  .glass-bar .thumb {
+    transition: none;
   }
 }
 </style>
@@ -829,6 +898,11 @@ dialog img {
   </div>
 </main>
 
+<div class="glass-bar" id="scrollbar" role="scrollbar" aria-orientation="horizontal" aria-controls="top" aria-label="Page scroll" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+  <div class="fill"></div>
+  <div class="thumb"></div>
+</div>
+
 <dialog id="lightbox" aria-label="Photo viewer">
   <button class="close" type="button">Close</button>
   <img alt="">
@@ -896,8 +970,80 @@ dialog img {
   box.addEventListener('click', function (e) {
     if (e.target === box || e.target.closest('.close')) box.close();
   });
+
+  /* Liquid glass scroll bar: shows progress, drag or tap to jump */
+  var bar = document.getElementById('scrollbar');
+  var thumb = bar.querySelector('.thumb');
+  var root = document.documentElement;
+  var dragging = false;
+  var ticking = false;
+
+  function maxScroll() {
+    return Math.max(1, root.scrollHeight - window.innerHeight);
+  }
+
+  function jump(y) {
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    root.style.scrollBehavior = '';
+  }
+
+  function paint() {
+    ticking = false;
+    var p = Math.min(1, Math.max(0, window.scrollY / maxScroll()));
+    bar.style.setProperty('--p', p);
+    bar.setAttribute('aria-valuenow', Math.round(p * 100));
+  }
+
+  function scrollToPointer(e) {
+    var r = bar.getBoundingClientRect();
+    var pad = 4;
+    var tw = thumb.offsetWidth;
+    var p = (e.clientX - r.left - pad - tw / 2) / (r.width - pad * 2 - tw);
+    jump(Math.min(1, Math.max(0, p)) * maxScroll());
+  }
+
+  function endDrag() {
+    dragging = false;
+    bar.classList.remove('is-dragging');
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(paint);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', paint);
+
+  bar.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    bar.classList.add('is-dragging');
+    bar.setPointerCapture(e.pointerId);
+    scrollToPointer(e);
+  });
+  bar.addEventListener('pointermove', function (e) {
+    if (dragging) scrollToPointer(e);
+  });
+  bar.addEventListener('pointerup', endDrag);
+  bar.addEventListener('pointercancel', endDrag);
+
+  bar.addEventListener('keydown', function (e) {
+    var step = window.innerHeight * 0.25;
+    var y = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') y = window.scrollY + step;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') y = window.scrollY - step;
+    if (e.key === 'Home') y = 0;
+    if (e.key === 'End') y = maxScroll();
+    if (y !== null) {
+      e.preventDefault();
+      jump(Math.min(maxScroll(), Math.max(0, y)));
+    }
+  });
+
+  paint();
 })();
 </script>
 
 </body>
-  </html>
+</html>
