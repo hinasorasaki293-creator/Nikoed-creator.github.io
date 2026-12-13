@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QQT | The Quintessential Quintuplets fan site</title>
+<title>NAKANO | The Quintessential Quintuplets fan site</title>
 <meta name="description" content="NIKOED is a fan site for the five Nakano sisters from The Quintessential Quintuplets.">
 <meta name="theme-color" content="#ffffff">
 
@@ -55,6 +55,19 @@ body {
   line-height: 1.75;
   color: var(--ink);
   background: var(--paper);
+}
+
+/* Site background picture, slightly blurred, under a soft white veil */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.68)),
+    url("QQTBG.jpg") center / cover no-repeat;
+  filter: blur(6px);
+  pointer-events: none;
 }
 
 img {
@@ -144,7 +157,14 @@ button {
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px;
-  padding: 56px 0 36px;
+  min-height: 300px;
+  margin: 24px 0;
+  padding: 48px 40px;
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.4)),
+    url("QQTBANNER.jpg") center / cover no-repeat;
+  background-color: var(--wash);
 }
 
 .hero h1 {
@@ -158,7 +178,7 @@ button {
 .hero .lede {
   margin-top: 18px;
   max-width: 30em;
-  color: var(--muted);
+  color: var(--ink);
 }
 
 .hero .jp {
@@ -166,7 +186,7 @@ button {
   font-weight: 500;
   font-size: 1.7rem;
   letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--ink);
   writing-mode: vertical-rl;
 }
 
@@ -416,12 +436,10 @@ button {
 }
 
 .belt-track {
-  --belt-shift: 0px;
   --belt-h: 240px; /* every belt box is a square this size */
   display: flex;
   width: max-content;
-  padding: 0 20px;
-  animation: belt 40s ease-in-out infinite alternate;
+  animation: belt 70s linear infinite;
 }
 
 .belt-track .shot {
@@ -445,8 +463,8 @@ button {
 }
 
 @keyframes belt {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-1 * var(--belt-shift))); }
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
 /* GALLERY */
@@ -662,7 +680,8 @@ dialog img {
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
-    padding: 36px 0 28px;
+    min-height: 240px;
+    padding: 32px 22px;
   }
 
   .hero .jp {
@@ -1031,8 +1050,8 @@ var SISTER_PHOTOS = [
   "Itsuki.jpg",
 ];
 
-/* The sliding "Sisters on repeat" strip. Each photo shows once and the
-   strip glides left and right, so use a different picture for every square.
+/* The "Sisters on repeat" strip. It slides to the right and loops forever,
+   starting again from the first picture when it reaches the end.
    Add more names to make the strip longer. */
 var BELT_PHOTOS = [
   "Ninobelt.jpg",
@@ -1083,29 +1102,24 @@ var GALLERY_SQUARES = 6;
     fill(frame, SISTER_PHOTOS[i], i + 1, frame.getAttribute('data-alt') || '');
   });
 
-  /* Photo belt: every photo appears once and the strip glides back and forth */
+  /* Photo belt: the pictures slide to the right in an endless loop. The list is
+     built twice over, so when it ends it starts again from the first picture. */
   var track = document.getElementById('belt-track');
-  var viewport = track.parentNode;
   var beltCount = Math.max(BELT_SQUARES, BELT_PHOTOS.length);
-  for (var i = 0; i < beltCount; i++) {
-    var frame = document.createElement('div');
-    frame.className = 'shot ' + colors[i % 5];
-    var beltImg = fill(frame, BELT_PHOTOS[i], i + 1, 'Photo ' + (i + 1));
-    if (beltImg) {
-      beltImg.addEventListener('load', measureBelt);
-      beltImg.addEventListener('error', function () { setTimeout(measureBelt, 0); });
+  var repeats = Math.ceil(2200 / (beltCount * 216));
+  for (var copy = 0; copy < repeats * 2; copy++) {
+    for (var i = 0; i < beltCount; i++) {
+      var frame = document.createElement('div');
+      frame.className = 'shot ' + colors[i % 5];
+      var hidden = copy > 0;
+      fill(frame, BELT_PHOTOS[i], i + 1, hidden ? '' : 'Photo ' + (i + 1));
+      if (hidden) {
+        frame.classList.add('dup');
+        frame.setAttribute('aria-hidden', 'true');
+      }
+      track.appendChild(frame);
     }
-    track.appendChild(frame);
   }
-
-  function measureBelt() {
-    var shift = Math.max(0, track.offsetWidth - viewport.clientWidth);
-    track.style.setProperty('--belt-shift', shift + 'px');
-    track.style.animationDuration = Math.max(12, shift / 40) + 's';
-  }
-  measureBelt();
-  window.addEventListener('resize', measureBelt);
-  window.addEventListener('load', measureBelt);
 
   /* Gallery */
   var grid = document.getElementById('gallery-grid');
@@ -1128,4 +1142,4 @@ var GALLERY_SQUARES = 6;
 </script>
 
 </body>
-  </html>
+</html>
