@@ -15,6 +15,12 @@
 <script>
 document.documentElement.classList.add('js');
 
+/* Always open at the top: no remembered scroll spot, no leftover #section in the address */
+try {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+} catch (err) {}
+
 /* If a photo file is missing, hide the broken image and show a tinted placeholder instead. */
 function miss(img) {
   var box = img.closest('.tile, .shot');
@@ -697,6 +703,199 @@ button {
   }
 }
 
+/* VOICES: swipe the voice actresses sideways, their story appears below */
+.vc {
+  margin-top: 24px;
+}
+
+.vc-track {
+  --vc-w: min(70vw, 300px);
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 20px calc((100% - var(--vc-w)) / 2) 28px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vc-track::-webkit-scrollbar {
+  display: none;
+}
+
+.vc-card {
+  position: relative;
+  flex: 0 0 var(--vc-w);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  scroll-snap-align: center;
+  background: var(--soft);
+  border-radius: 22px;
+  box-shadow: 0 14px 34px rgba(40, 25, 60, 0.28);
+  opacity: 0.6;
+  transform: scale(0.9);
+  cursor: pointer;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s;
+}
+
+.vc-card.is-active {
+  opacity: 1;
+  transform: none;
+  cursor: default;
+}
+
+.vc-card .shot {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.vc-card .shot img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.vc-label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 2px;
+  padding: 56px 16px 16px;
+  color: #fff;
+  text-shadow: none;
+  background: linear-gradient(180deg, rgba(32, 24, 40, 0), rgba(32, 24, 40, 0.8));
+}
+
+.vc-label span {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.vc-label strong {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.vc-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.vc-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(43, 36, 49, 0.1),
+    0 6px 16px rgba(70, 50, 110, 0.2),
+    inset 0 1px 1px #fff;
+  cursor: pointer;
+}
+
+.vc-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.vc-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vc-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  background: rgba(43, 36, 49, 0.28);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: width 0.3s, background 0.3s;
+}
+
+.vc-dot::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+.vc-dot[aria-current="true"] {
+  width: 26px;
+  background: var(--ink);
+}
+
+.vc-info {
+  display: grid;
+  max-width: 760px;
+  margin: 22px auto 0;
+}
+
+.vc-note {
+  grid-area: 1 / 1;
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-left: 6px solid var(--c);
+  border-radius: 20px;
+  box-shadow: 0 10px 26px rgba(70, 50, 110, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.3s;
+}
+
+.vc-note.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.45s 0.12s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s, visibility 0s;
+}
+
+.vc-note h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.vc-note h3 span {
+  margin-left: 0.4em;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.vc-note p:last-child {
+  margin-top: 8px;
+}
+
 /* GALLERY: a loose pile of photos, slightly overlapping */
 .gallery {
   display: flex;
@@ -983,6 +1182,58 @@ html.viewing {
   outline-offset: -3px;
 }
 
+/* Easter egg: press a Yotsuba picture and a ring pops up */
+.egg-ring {
+  position: fixed;
+  z-index: 200;
+  width: 96px;
+  height: 96px;
+  margin: -104px 0 0 -48px;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(60, 40, 20, 0.35));
+  animation: egg-pop 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.egg-ring::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(169, 217, 177, 0.9) 0%, rgba(169, 217, 177, 0) 68%);
+}
+
+.egg-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.egg-ring .spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: egg-twinkle 0.9s ease-in-out both;
+}
+
+@keyframes egg-pop {
+  0%   { transform: translateY(16px) scale(0.2) rotate(-24deg); opacity: 0; }
+  22%  { transform: translateY(-4px) scale(1.18) rotate(6deg); opacity: 1; }
+  38%  { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+  75%  { transform: translateY(-14px) scale(1); opacity: 1; }
+  100% { transform: translateY(-34px) scale(1.04); opacity: 0; }
+}
+
+@keyframes egg-twinkle {
+  0%   { transform: scale(0) rotate(0deg); }
+  50%  { transform: scale(1.3) rotate(45deg); }
+  100% { transform: scale(1) rotate(90deg); }
+}
+
+@keyframes egg-fade {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 /* SMALL SCREENS */
 @media (max-width: 559px) {
   .site-nav {
@@ -1047,13 +1298,24 @@ html.viewing {
 
   .dock-pill,
   .dock-btn,
-  .tile {
+  .tile,
+  .vc-card,
+  .vc-note,
+  .vc-note.is-active {
     transition: none;
   }
 
   .curtain,
   .petals {
     display: none;
+  }
+
+  .egg-ring {
+    animation: egg-fade 1.4s linear forwards;
+  }
+
+  .egg-ring .spark {
+    animation: none;
   }
 
   .hero h1,
@@ -1258,6 +1520,84 @@ html.viewing {
             <p>The eldest, an aspiring actress with a playful side. She likes to tease, and she often plays the big sister for the rest of them.</p>
           </div>
         </article>
+      </div>
+    </section>
+
+    <section class="block" id="voices" aria-labelledby="voices-title">
+      <h2 id="voices-title">The voices behind them</h2>
+      <p class="sub">The five Japanese voice actresses of the anime, who also sing its songs together. Swipe sideways to meet each one.</p>
+
+      <div class="vc">
+        <div class="vc-track" id="vc-track" tabindex="0" role="region" aria-label="Voice actresses, scroll sideways">
+        <article class="vc-card yotsuba is-active">
+          <div class="shot" data-alt="Ayane Sakura, the voice of Yotsuba"></div>
+          <div class="vc-label"><span>Voice of Yotsuba</span><strong>Ayane Sakura</strong></div>
+        </article>
+
+        <article class="vc-card itsuki">
+          <div class="shot" data-alt="Inori Minase, the voice of Itsuki"></div>
+          <div class="vc-label"><span>Voice of Itsuki</span><strong>Inori Minase</strong></div>
+        </article>
+
+        <article class="vc-card miku">
+          <div class="shot" data-alt="Miku Itō, the voice of Miku"></div>
+          <div class="vc-label"><span>Voice of Miku</span><strong>Miku Itō</strong></div>
+        </article>
+
+        <article class="vc-card nino">
+          <div class="shot" data-alt="Ayana Taketatsu, the voice of Nino"></div>
+          <div class="vc-label"><span>Voice of Nino</span><strong>Ayana Taketatsu</strong></div>
+        </article>
+
+        <article class="vc-card ichika">
+          <div class="shot" data-alt="Kana Hanazawa, the voice of Ichika"></div>
+          <div class="vc-label"><span>Voice of Ichika</span><strong>Kana Hanazawa</strong></div>
+        </article>
+        </div>
+
+        <div class="vc-controls">
+          <button class="vc-btn" id="vc-prev" type="button" aria-label="Previous voice actress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="vc-dots">
+          <button class="vc-dot" type="button" aria-label="Show Ayane Sakura" aria-current="true"></button>
+          <button class="vc-dot" type="button" aria-label="Show Inori Minase"></button>
+          <button class="vc-dot" type="button" aria-label="Show Miku Itō"></button>
+          <button class="vc-dot" type="button" aria-label="Show Ayana Taketatsu"></button>
+          <button class="vc-dot" type="button" aria-label="Show Kana Hanazawa"></button>
+          </div>
+          <button class="vc-btn" id="vc-next" type="button" aria-label="Next voice actress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+
+        <div class="vc-info" aria-live="polite">
+        <div class="vc-note yotsuba is-active" id="vc-note-0">
+          <p class="role">Voice of Yotsuba Nakano</p>
+          <h3>Ayane Sakura <span lang="ja">佐倉綾音</span></h3>
+          <p>Born in Tokyo in 1994, Ayane Sakura made her voice acting debut in 2010. You may also know her as Ochaco Uraraka in My Hero Academia, Iroha Isshiki in My Teen Romantic Comedy SNAFU and Yae Miko in Genshin Impact. She won a Best Supporting Actress award at the 12th Seiyu Awards.</p>
+        </div>
+
+        <div class="vc-note itsuki" id="vc-note-1" aria-hidden="true">
+          <p class="role">Voice of Itsuki Nakano</p>
+          <h3>Inori Minase <span lang="ja">水瀬いのり</span></h3>
+          <p>Born in Tokyo in 1995, Inori Minase debuted in 2010 and is also a singer, with her first single released in 2015. She is best known as Rem in Re:Zero, Hestia in Is It Wrong to Try to Pick Up Girls in a Dungeon? and Shoko Makinohara in Rascal Does Not Dream of Bunny Girl Senpai. She won Best Lead Actress at the 10th Seiyu Awards.</p>
+        </div>
+
+        <div class="vc-note miku" id="vc-note-2" aria-hidden="true">
+          <p class="role">Voice of Miku Nakano</p>
+          <h3>Miku Itō <span lang="ja">伊藤美来</span></h3>
+          <p>Born in Tokyo in 1996, Miku Itō is a voice actress and singer. She says Cardcaptor Sakura inspired her to take up voice acting, and her first role came in 2013. You may know her as Kokoro Tsurumaki in BanG Dream!, Nanako Usami in Locodol and Hougetsu Shimamura in Adachi and Shimamura. She made her solo singing debut in 2016.</p>
+        </div>
+
+        <div class="vc-note nino" id="vc-note-3" aria-hidden="true">
+          <p class="role">Voice of Nino Nakano</p>
+          <h3>Ayana Taketatsu <span lang="ja">竹達彩奈</span></h3>
+          <p>Born in Saitama in 1989, Ayana Taketatsu is a voice actress and singer. She is known as Azusa Nakano in K-On! (another Nakano), Suguha Kirigaya in Sword Art Online and Kotori Itsuka in Date A Live. In 2013 she formed the singing duo petit milady with fellow voice actress Aoi Yūki.</p>
+        </div>
+
+        <div class="vc-note ichika" id="vc-note-4" aria-hidden="true">
+          <p class="role">Voice of Ichika Nakano</p>
+          <h3>Kana Hanazawa <span lang="ja">花澤香菜</span></h3>
+          <p>Born in Tokyo in 1989, Kana Hanazawa began acting as a child and made her voice acting debut in 2003 as Holly in Last Exile. She is known for roles like Akane Tsunemori in Psycho-Pass, won Best Supporting Actress at the 9th Seiyu Awards, and has released music since her 2012 debut single.</p>
+        </div>
+        </div>
       </div>
     </section>
 
@@ -1522,11 +1862,18 @@ html.viewing {
     });
   });
 
-  /* Anything that points to the top scrolls all the way up */
-  Array.prototype.forEach.call(document.querySelectorAll('a[href="#top"]'), function (a) {
+  /* Links inside the page scroll smoothly and never change the address,
+     so the site always opens at the top next time */
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
     a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href').slice(1);
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (id === '' || id === 'top') {
+        window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+        return;
+      }
+      var target = document.getElementById(id);
+      if (target) target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     });
   });
 
@@ -1576,6 +1923,16 @@ var PROFILE_PHOTOS = [
   "Mikuprofile.jpg",
   "Ninoprofile.jpg",
   "Ichikaprofile.jpg",
+];
+
+/* The five voice actress pictures, in this order:
+   Yotsuba, Itsuki, Miku, Nino, Ichika. */
+var VC_PHOTOS = [
+  "Yotsubavc.jpg",
+  "Itsukivc.jpg",
+  "Mikuvc.jpg",
+  "Ninovc.jpg",
+  "Ichikavc.jpg",
 ];
 
 /* The gallery grid. Add more names than squares and extra squares appear. */
@@ -1643,6 +2000,11 @@ var GALLERY_SQUARES = 6;
     fill(frame, PROFILE_PHOTOS[i], i + 1, frame.getAttribute('data-alt') || '');
   });
 
+  /* Voice actress pictures */
+  Array.prototype.forEach.call(document.querySelectorAll('.vc-card .shot'), function (frame, i) {
+    fill(frame, VC_PHOTOS[i], i + 1, frame.getAttribute('data-alt') || '');
+  });
+
   /* Photo belt: the pictures slide to the right in an endless loop. The list is
      built twice over, so when it ends it starts again from the first picture. */
   var track = document.getElementById('belt-track');
@@ -1703,57 +2065,114 @@ var GALLERY_SQUARES = 6;
 })();
 </script>
 
-</body>
-                                                  </html>
-<style>
-.egg-ring {
-  position: fixed;
-  z-index: 200;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border: 5px solid #a9d9b1;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 16px 4px rgba(169, 217, 177, 0.9),
-    inset 0 0 8px rgba(255, 255, 255, 0.9);
-  pointer-events: none;
-  animation: egg-ring 1s ease-out forwards;
-}
+<script>
+/* Voices: swipe the pictures sideways and the story of whoever is in the middle appears */
+(function () {
+  var track = document.getElementById('vc-track');
+  if (!track) return;
+  var cards = Array.prototype.slice.call(track.querySelectorAll('.vc-card'));
+  var notes = Array.prototype.slice.call(document.querySelectorAll('.vc-note'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.vc-dot'));
+  var prev = document.getElementById('vc-prev');
+  var next = document.getElementById('vc-next');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var current = 0;
+  var ticking = false;
 
-.egg-ring::after {
-  content: "";
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  background: #fff;
-  border: 2px solid #a9d9b1;
-  transform: rotate(45deg);
-}
+  function setActive(n) {
+    current = n;
+    cards.forEach(function (c, i) { c.classList.toggle('is-active', i === n); });
+    notes.forEach(function (el, i) {
+      el.classList.toggle('is-active', i === n);
+      if (i === n) el.removeAttribute('aria-hidden');
+      else el.setAttribute('aria-hidden', 'true');
+    });
+    dots.forEach(function (d, i) {
+      if (i === n) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+    prev.disabled = n === 0;
+    next.disabled = n === cards.length - 1;
+  }
 
-@keyframes egg-ring {
-  0%   { transform: scale(0.3); opacity: 0; }
-  20%  { transform: scale(1.4); opacity: 1; }
-  100% { transform: scale(2.6); opacity: 0; }
-}
+  function nearest() {
+    var mid = track.scrollLeft + track.clientWidth / 2;
+    var best = 0;
+    var bestGap = Infinity;
+    cards.forEach(function (c, i) {
+      var gap = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      if (gap < bestGap) { bestGap = gap; best = i; }
+    });
+    return best;
+  }
 
-@keyframes egg-fade {
-  0%, 60% { opacity: 1; }
-  100% { opacity: 0; }
-}
+  function goTo(i) {
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    var c = cards[i];
+    track.scrollTo({
+      left: c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2,
+      behavior: calm ? 'auto' : 'smooth'
+    });
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .egg-ring { animation: egg-fade 1s linear forwards; }
-}
-</style>
+  track.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var n = nearest();
+      if (n !== current) setActive(n);
+    });
+  }, { passive: true });
+
+  cards.forEach(function (c, i) {
+    c.addEventListener('click', function () { if (i !== current) goTo(i); });
+  });
+  dots.forEach(function (d, i) {
+    d.addEventListener('click', function () { goTo(i); });
+  });
+  prev.addEventListener('click', function () { goTo(current - 1); });
+  next.addEventListener('click', function () { goTo(current + 1); });
+
+  track.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+  });
+
+  setActive(0);
+})();
+</script>
 
 <script>
+/* Easter egg: press any Yotsuba picture and a ring pops up where you pressed */
 (function () {
   var viewer = document.getElementById('lightbox');
+
+  function star(x, y, r, delay) {
+    var q = r * 0.28;
+    return '<path class="spark" style="animation-delay:' + delay + 's" d="M' + x + ' ' + (y - r) +
+      ' L' + (x + q) + ' ' + (y - q) + ' L' + (x + r) + ' ' + y + ' L' + (x + q) + ' ' + (y + q) +
+      ' L' + x + ' ' + (y + r) + ' L' + (x - q) + ' ' + (y + q) + ' L' + (x - r) + ' ' + y +
+      ' L' + (x - q) + ' ' + (y - q) + ' Z" fill="#fff" stroke="#e0b64a" stroke-width="1"/>';
+  }
+
+  /* A gold band with a diamond on top, and a few sparkles */
+  var ringSvg =
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="50" cy="67" r="25" fill="none" stroke="#c98f1f" stroke-width="10"/>' +
+      '<circle cx="50" cy="67" r="25" fill="none" stroke="#f0c04f" stroke-width="7"/>' +
+      '<circle cx="50" cy="67" r="25" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" stroke-dasharray="34 124" transform="rotate(-160 50 67)"/>' +
+      '<path d="M37 38 L63 38 L58 46 L42 46 Z" fill="#e0a931" stroke="#a9741a" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<g stroke="#4f86b3" stroke-width="1.2" stroke-linejoin="round">' +
+        '<polygon points="40,12 44,25 28,25" fill="#cfeaff"/>' +
+        '<polygon points="60,12 72,25 56,25" fill="#b4daff"/>' +
+        '<polygon points="40,12 60,12 56,25 44,25" fill="#ffffff"/>' +
+        '<polygon points="28,25 44,25 50,47" fill="#a8d2f4"/>' +
+        '<polygon points="44,25 56,25 50,47" fill="#e8f6ff"/>' +
+        '<polygon points="56,25 72,25 50,47" fill="#8cc0ec"/>' +
+      '</g>' +
+      star(18, 16, 8, 0.2) + star(84, 12, 6, 0.32) + star(90, 42, 5, 0.44) + star(10, 46, 5, 0.26) +
+    '</svg>';
 
   document.addEventListener('pointerdown', function (e) {
     var img = e.target;
@@ -1765,9 +2184,13 @@ var GALLERY_SQUARES = 6;
     ring.style.left = e.clientX + 'px';
     ring.style.top = e.clientY + 'px';
     ring.setAttribute('aria-hidden', 'true');
+    ring.innerHTML = ringSvg;
 
     (viewer && viewer.open ? viewer : document.body).appendChild(ring);
-    setTimeout(function () { ring.remove(); }, 1000);
+    setTimeout(function () { ring.remove(); }, 1400);
   });
 })();
 </script>
+
+</body>
+</html>
