@@ -6,6 +6,7 @@
 <title>NIKOED | The Quintessential Quintuplets fan site</title>
 <meta name="description" content="NIKOED is a fan site for the five Nakano sisters from The Quintessential Quintuplets.">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="only light">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +31,7 @@ function miss(img) {
 
 <style>
 :root {
+  color-scheme: only light;
   --ink: #2b2431;
   --muted: #6a6374;
   --line: #ebe5f2;
@@ -695,28 +697,67 @@ button {
   }
 }
 
-/* GALLERY */
+/* GALLERY: a loose pile of photos, slightly overlapping */
 .gallery {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-auto-rows: 160px;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
   margin-top: 28px;
+  padding: 12px 0 28px;
 }
 
 .tile {
+  --rot: 0deg;
   position: relative;
   display: grid;
   place-items: center;
+  flex: 0 0 auto;
+  width: min(62%, 520px);
+  aspect-ratio: 4 / 3;
+  margin-top: -9%;
   padding: 0;
   overflow: hidden;
-  background: var(--soft);
+  background: #fff;
   border: 0;
-  border-radius: 14px;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(40, 25, 60, 0.3);
+  rotate: var(--rot);
   cursor: zoom-in;
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.35s;
+}
+
+.tile:first-child { margin-top: 0; }
+.tile:nth-child(odd) { align-self: flex-start; margin-left: 5%; }
+.tile:nth-child(even) { align-self: flex-end; margin-right: 5%; }
+
+.tile:nth-child(6n + 1) { --rot: -3deg; }
+.tile:nth-child(6n + 2) { --rot: 2.5deg; }
+.tile:nth-child(6n + 3) { --rot: -2deg; }
+.tile:nth-child(6n + 4) { --rot: 3.5deg; }
+.tile:nth-child(6n + 5) { --rot: -3.5deg; }
+.tile:nth-child(6n + 6) { --rot: 2deg; }
+
+.tile:not(.no-img):hover,
+.tile:not(.no-img):focus-visible {
+  rotate: 0deg;
+  transform: scale(1.05);
+  z-index: 5;
+  box-shadow: 0 18px 40px rgba(40, 25, 60, 0.42);
+}
+
+.tile img {
+  position: absolute;
+  inset: 7px;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  object-fit: cover;
+  border-radius: 5px;
 }
 
 .tile.no-img {
+  background: var(--soft);
   cursor: default;
 }
 
@@ -728,67 +769,57 @@ button {
   opacity: 0.4;
 }
 
-.tile img {
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  position: absolute;
+/* The viewer: the photo grows out of its square to full size */
+dialog.viewer {
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-}
-
-.tile:not(.no-img):hover img {
-  transform: scale(1.06);
-}
-
-.t1 { grid-column: span 2; grid-row: span 2; }
-.t4 { grid-column: span 2; }
-
-@media (min-width: 760px) {
-  .gallery {
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 190px;
-    gap: 16px;
-  }
-
-  .t1 { grid-column: 1 / 3; grid-row: 1 / 3; }
-  .t2 { grid-column: 3; grid-row: 1; }
-  .t3 { grid-column: 4; grid-row: 1; }
-  .t4 { grid-column: 3 / 5; grid-row: 2; }
-  .t5 { grid-column: 1 / 3; grid-row: 3; }
-  .t6 { grid-column: 3 / 5; grid-row: 3; }
-}
-
-dialog {
-  margin: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   padding: 0;
-  max-width: 94vw;
-  max-height: 94vh;
-  overflow: visible;
+  overflow: hidden;
   background: transparent;
   border: 0;
 }
 
-dialog::backdrop {
-  background: rgba(32, 24, 40, 0.82);
+dialog.viewer::backdrop {
+  background: transparent;
 }
 
-dialog img {
-  max-width: 94vw;
-  max-height: 82vh;
-  border-radius: 12px;
+.viewer .zoom {
+  position: fixed;
+  left: 0;
+  top: 0;
+  max-width: none;
+  object-fit: cover;
   background: #fff;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  cursor: zoom-out;
 }
 
-.close {
-  position: absolute;
-  top: -46px;
-  right: 0;
+.viewer .close {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 16px;
   padding: 8px 18px;
   background: #fff;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
+}
+
+.viewer[open] .close {
+  animation: fadein 0.4s ease 0.25s both;
+}
+
+@keyframes fadein {
+  from { opacity: 0; }
+}
+
+html.viewing {
+  overflow: hidden;
 }
 
 /* ABOUT */
@@ -1016,7 +1047,7 @@ dialog img {
 
   .dock-pill,
   .dock-btn,
-  .tile img {
+  .tile {
     transition: none;
   }
 
@@ -1282,9 +1313,9 @@ dialog img {
   </a>
 </nav>
 
-<dialog id="lightbox" aria-label="Photo viewer">
+<dialog class="viewer" id="lightbox" aria-label="Photo viewer">
   <button class="close" type="button">Close</button>
-  <img alt="">
+  <img class="zoom" alt="">
 </dialog>
 
 <footer class="site-footer">
@@ -1332,22 +1363,116 @@ dialog img {
     pauseBtn.textContent = paused ? 'Play' : 'Pause';
   });
 
-  /* Gallery lightbox */
-  var box = document.getElementById('lightbox');
-  var boxImg = box.querySelector('img');
+  /* Gallery viewer: the photo grows out of its square to full size, and shrinks back */
+  var viewer = document.getElementById('lightbox');
+  var zoom = viewer.querySelector('.zoom');
+  var shade = 'rgba(32, 24, 40, 0.88)';
+  var clear = 'rgba(32, 24, 40, 0)';
+  var openTile = null;
+  var busy = false;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Where the photo sits in its square right now */
+  function startBox(img, tile) {
+    var r = img.getBoundingClientRect();
+    var w = img.offsetWidth;
+    var h = img.offsetHeight;
+    return {
+      left: r.left + r.width / 2 - w / 2,
+      top: r.top + r.height / 2 - h / 2,
+      width: w,
+      height: h,
+      rotate: parseFloat(getComputedStyle(tile).rotate) || 0,
+      radius: 5
+    };
+  }
+
+  /* The whole photo, uncropped, centred on the screen */
+  function endBox(img) {
+    var k = Math.min(window.innerWidth * 0.94 / img.naturalWidth,
+                     window.innerHeight * 0.8 / img.naturalHeight, 2);
+    var w = img.naturalWidth * k;
+    var h = img.naturalHeight * k;
+    return {
+      left: (window.innerWidth - w) / 2,
+      top: (window.innerHeight - h) / 2 + 12,
+      width: w,
+      height: h,
+      rotate: 0,
+      radius: 12
+    };
+  }
+
+  function frame(b) {
+    return {
+      left: b.left + 'px',
+      top: b.top + 'px',
+      width: b.width + 'px',
+      height: b.height + 'px',
+      transform: 'rotate(' + b.rotate + 'deg)',
+      borderRadius: b.radius + 'px'
+    };
+  }
+
+  function fly(from, to, shadeFrom, shadeTo, done) {
+    var time = calm ? 1 : 560;
+    var move = zoom.animate([frame(from), frame(to)], {
+      duration: time,
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      fill: 'forwards'
+    });
+    viewer.animate([{ backgroundColor: shadeFrom }, { backgroundColor: shadeTo }], {
+      duration: time,
+      easing: 'ease',
+      fill: 'forwards'
+    });
+    move.onfinish = done;
+  }
+
+  function openViewer(tile) {
+    var img = tile.querySelector('img');
+    if (!img || !img.naturalWidth || busy) return;
+    busy = true;
+    openTile = tile;
+    var from = startBox(img, tile);
+    var to = endBox(img);
+    zoom.src = img.currentSrc || img.src;
+    zoom.alt = img.alt;
+    Object.assign(zoom.style, frame(from));
+    document.documentElement.classList.add('viewing');
+    viewer.showModal();
+    img.style.visibility = 'hidden';
+    fly(from, to, clear, shade, function () { busy = false; });
+  }
+
+  function closeViewer() {
+    if (busy || !openTile) return;
+    busy = true;
+    var tile = openTile;
+    var img = tile.querySelector('img');
+    fly(endBox(img), startBox(img, tile), shade, clear, function () {
+      img.style.visibility = '';
+      zoom.getAnimations().forEach(function (a) { a.cancel(); });
+      viewer.getAnimations().forEach(function (a) { a.cancel(); });
+      viewer.close();
+      document.documentElement.classList.remove('viewing');
+      openTile = null;
+      busy = false;
+    });
+  }
 
   document.getElementById('gallery-grid').addEventListener('click', function (e) {
     var tile = e.target.closest('.tile');
-    if (!tile) return;
-    var img = tile.querySelector('img');
-    if (!img) return;
-    boxImg.src = img.currentSrc || img.src;
-    boxImg.alt = img.alt;
-    box.showModal();
+    if (tile) openViewer(tile);
   });
 
-  box.addEventListener('click', function (e) {
-    if (e.target === box || e.target.closest('.close')) box.close();
+  viewer.addEventListener('click', function (e) {
+    if (e.target === viewer || e.target === zoom || e.target.closest('.close')) closeViewer();
+  });
+
+  viewer.addEventListener('cancel', function (e) {
+    e.preventDefault();
+    closeViewer();
   });
 
   /* Liquid glass dock: press a button to jump, and the bubble follows the page */
@@ -1579,4 +1704,4 @@ var GALLERY_SQUARES = 6;
 </script>
 
 </body>
-</html>
+                                                  </html>
