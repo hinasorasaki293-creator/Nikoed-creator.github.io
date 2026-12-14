@@ -2905,8 +2905,8 @@ var MUSIC_START_ON_FIRST_TAP = true; /* only used when MUSIC_ASK is false */
 /* ===== MUSIC PLAYER: 3 songs. Edit the titles and file names below. ===== */
 var MUSIC_TRACKS = [
   { title: "Arigatou no Hana", file: "Gotoubun no hanayome movie Ending Full _五等分の花嫁_ありがとうの花__ Color Coded Lyrics [kan_rom_eng](MP3_70K).mp3" },
-  { title: "Day 1", file: "Day 1(MP3_70K).mp3" },
-  { title: "Gotoubun no Katachi", file: "The Quintessential Quintuplets 2 - Opening _ Gotoubun no Katachi(MP3_70K).mp3" }
+  { title: "Gotoubun no Katachi", file: "The Quintessential Quintuplets 2 - Opening _ Gotoubun no Katachi(MP3_70K).mp3" },
+  { title: "Day 1", file: "Day 1(MP3_70K).mp3" }
 ];
 var MUSIC_VOL = 1; /* 0 silent, 1 full */
 
@@ -3049,5 +3049,4 @@ var MUSIC_VOL = 1; /* 0 silent, 1 full */
   }
   var yes = ask.querySelector('.ask-yes');
   var no = ask.querySelector('.ask-no');
-  yes.addEventListener('click', function () { wants = true; load(0); play(); closeAsk(); });
-  no.addEventListener('cli
+  yes.addEventListener('click', function
