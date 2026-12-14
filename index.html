@@ -15,6 +15,11 @@
 <script>
 document.documentElement.classList.add('js');
 
+/* The opening plays on every fresh load, unless the device asks for less motion */
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('intro-on');
+}
+
 /* Always open at the top: no remembered scroll spot, no leftover #section in the address */
 try {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -1182,6 +1187,174 @@ html.viewing {
   outline-offset: -3px;
 }
 
+/* MUSIC QUESTION: a liquid glass card in front of the whole screen */
+.music-ask {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(14, 8, 28, 0.38);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: ask-in 0.5s ease 0.3s both;
+}
+
+.music-ask[hidden] {
+  display: none;
+}
+
+.music-ask.is-closing {
+  pointer-events: none;
+  animation: ask-out 0.4s ease forwards;
+}
+
+html.asking {
+  overflow: hidden;
+}
+
+.ask-card {
+  position: relative;
+  width: min(380px, 100%);
+  padding: 26px 22px 22px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1));
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  border-radius: 30px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.38),
+    0 28px 70px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -3px 8px rgba(255, 255, 255, 0.16);
+  animation: ask-pop 0.6s cubic-bezier(0.3, 1.5, 0.4, 1) 0.35s both;
+}
+
+/* The glossy shine across the top of the glass */
+.ask-card::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 14px;
+  left: 14px;
+  height: 36%;
+  border-radius: 999px 999px 60% 60%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.ask-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+.ask-icon svg,
+.ask-yes svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ask-yes svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ask-card h2 {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.ask-card p {
+  position: relative;
+  margin-top: 6px;
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+
+.ask-actions {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ask-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 18px;
+  color: #fff;
+  font-size: 1rem;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08));
+  border: 0;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 8px 20px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+
+.ask-btn:active {
+  transform: scale(0.94);
+}
+
+.ask-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ask-yes {
+  flex: 1 1 auto;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.22));
+}
+
+/* "No" sits on the side as a smaller glass button */
+.ask-no {
+  flex: 0 0 auto;
+  padding-inline: 24px;
+}
+
+@keyframes ask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ask-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes ask-pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
 /* MUSIC BUTTON */
 .music {
   position: fixed;
@@ -1332,6 +1505,222 @@ html.viewing {
   100% { opacity: 0; }
 }
 
+/* OPENING: a glowing flower grows, a greeting fades in and out, then the screen lifts away */
+.intro {
+  display: none;
+}
+
+html.intro-on:not(.intro-go) {
+  overflow: hidden;
+}
+
+html.intro-on .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 80%, #14506a 0%, #0b2a45 42%, #061225 100%);
+  border-radius: 0 0 50% 50% / 0 0 48px 48px;
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  will-change: transform;
+}
+
+/* A grid of tiny stars */
+html.intro-on .intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(190, 240, 255, 0.6) 0 1px, transparent 1.6px);
+  background-size: 34px 34px, 57px 57px;
+  background-position: 0 0, 17px 23px;
+}
+
+.intro.is-leaving {
+  transform: translateY(-106%);
+}
+
+.intro .scene {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  height: min(84vh, 120vw, 744px);
+  aspect-ratio: 300 / 360;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+.scene .stem {
+  fill: none;
+  stroke: #35e0d0;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.6s cubic-bezier(0.4, 0.1, 0.3, 1) var(--d) forwards;
+}
+
+.scene .leaf,
+.scene .petal,
+.scene .core {
+  transform: scale(0);
+  animation: pop 0.8s cubic-bezier(0.3, 1.4, 0.4, 1) var(--d) forwards;
+}
+
+.scene .blade {
+  transform: scale(1, 0);
+  animation: grow-blade 0.9s cubic-bezier(0.3, 1.2, 0.4, 1) var(--d) forwards;
+}
+
+.scene .heads {
+  filter: drop-shadow(0 0 6px rgba(150, 255, 250, 0.95));
+}
+
+.scene .leaves {
+  filter: drop-shadow(0 0 4px rgba(40, 220, 210, 0.6));
+}
+
+.scene .fly {
+  opacity: 0;
+  animation: fly var(--du) ease-in-out var(--dl) infinite;
+}
+
+.scene .fly.a { fill: #ffe27a; filter: drop-shadow(0 0 3px #ffd54a); }
+.scene .fly.b { fill: #8ff5ff; filter: drop-shadow(0 0 3px #4be8ff); }
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes pop {
+  to { transform: scale(1); }
+}
+
+@keyframes grow-blade {
+  to { transform: scale(1, 1); }
+}
+
+@keyframes fly {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), -50px); }
+}
+
+.intro-text {
+  position: absolute;
+  top: 24%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0 20px;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 8vw, 3.2rem);
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 0 8px #aef9ff, 0 0 22px #29d8e8, 0 0 48px rgba(41, 216, 232, 0.65);
+  animation: greet-out 0.7s ease 5.1s forwards;
+}
+
+.intro-text .w {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: word-in 0.9s ease forwards;
+}
+
+.intro-text .w1 { animation-delay: 3s; }
+.intro-text .w2 { animation-delay: 3.5s; }
+
+@keyframes word-in {
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes greet-out {
+  to { opacity: 0; }
+}
+
+/* Skip: a liquid glass button on the side */
+.intro-skip {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 0.95rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08));
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 0;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 10px 26px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transform: translateY(-50%);
+  -webkit-tap-highlight-color: transparent;
+  animation: fadein 0.6s ease 0.6s both;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+
+.intro-skip::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  left: 12px;
+  height: 42%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.intro-skip:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.intro-skip:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.intro-skip svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* While the opening plays, the banner waits; when it lifts, the banner text rises in */
+html.intro-on .curtain,
+html.intro-go .curtain {
+  display: none;
+}
+
+html.intro-on:not(.intro-go) .hero h1,
+html.intro-on:not(.intro-go) .hero .lede,
+html.intro-on:not(.intro-go) .hero .jp {
+  animation-play-state: paused;
+}
+
+html.intro-go .hero h1 { animation-delay: 0.35s; }
+html.intro-go .hero .lede { animation-delay: 0.45s; }
+html.intro-go .hero .jp { animation-delay: 0.55s; }
+
 /* SMALL SCREENS */
 @media (max-width: 559px) {
   .site-nav {
@@ -1421,6 +1810,11 @@ html.viewing {
     transform: scaleY(0.7);
   }
 
+  .music-ask,
+  .ask-card {
+    animation: none;
+  }
+
   .hero h1,
   .hero .lede,
   .hero .jp {
@@ -1437,6 +1831,41 @@ html.viewing {
 </head>
 
 <body>
+
+<div class="intro" id="intro">
+  <svg class="scene" viewBox="0 0 300 360" aria-hidden="true"><g class="grass"><g transform="translate(18 352)"><path class="blade" style="--d:0.15s" d="M-3 0 C -2 -23.4 -1.5 -39.0 -5.0 -52.0 C -3.0 -36.4 6 -20.8 4 0 Z" fill="#7bd93e"/></g><g transform="translate(26 352)"><path class="blade" style="--d:0.24s" d="M-3 0 C -2 -40.1 -2.1 -66.8 -7.0 -89.0 C -5.0 -62.3 6 -35.6 4 0 Z" fill="#4fb82c"/></g><g transform="translate(34 352)"><path class="blade" style="--d:0.33s" d="M-3 0 C -2 -25.2 -2.7 -42.0 -9.0 -56.0 C -7.0 -39.2 6 -22.4 4 0 Z" fill="#7bd93e"/></g><g transform="translate(42 352)"><path class="blade" style="--d:0.42s" d="M-3 0 C -2 -41.9 -3.3 -69.8 -11.0 -93.0 C -9.0 -65.1 6 -37.2 4 0 Z" fill="#4fb82c"/></g><g transform="translate(50 352)"><path class="blade" style="--d:0.51s" d="M-3 0 C -2 -27.0 -1.5 -45.0 -5.0 -60.0 C -3.0 -42.0 6 -24.0 4 0 Z" fill="#7bd93e"/></g><g transform="translate(58 352)"><path class="blade" style="--d:0.60s" d="M-3 0 C -2 -43.6 -2.1 -72.8 -7.0 -97.0 C -5.0 -67.9 6 -38.8 4 0 Z" fill="#4fb82c"/></g><g transform="translate(66 352)"><path class="blade" style="--d:0.69s" d="M-3 0 C -2 -28.8 -2.7 -48.0 -9.0 -64.0 C -7.0 -44.8 6 -25.6 4 0 Z" fill="#7bd93e"/></g><g transform="translate(74 352)"><path class="blade" style="--d:0.78s" d="M-3 0 C -2 -45.5 -3.3 -75.8 -11.0 -101.0 C -9.0 -70.7 6 -40.4 4 0 Z" fill="#4fb82c"/></g><g transform="translate(82 352)"><path class="blade" style="--d:0.87s" d="M-3 0 C -2 -30.6 -1.5 -51.0 -5.0 -68.0 C -3.0 -47.6 6 -27.2 4 0 Z" fill="#7bd93e"/></g><g transform="translate(90 352)"><path class="blade" style="--d:0.15s" d="M-3 0 C -2 -47.2 -2.1 -78.8 -7.0 -105.0 C -5.0 -73.5 6 -42.0 4 0 Z" fill="#4fb82c"/></g><g transform="translate(98 352)"><path class="blade" style="--d:0.24s" d="M-3 0 C -2 -32.4 -2.7 -54.0 -9.0 -72.0 C -7.0 -50.4 6 -28.8 4 0 Z" fill="#7bd93e"/></g><g transform="translate(106 352)"><path class="blade" style="--d:0.33s" d="M-3 0 C -2 -49.1 -3.3 -81.8 -11.0 -109.0 C -9.0 -76.3 6 -43.6 4 0 Z" fill="#4fb82c"/></g><g transform="translate(114 352)"><path class="blade" style="--d:0.42s" d="M-3 0 C -2 -34.2 -1.5 -57.0 -5.0 -76.0 C -3.0 -53.2 6 -30.4 4 0 Z" fill="#7bd93e"/></g><g transform="translate(122 352)"><path class="blade" style="--d:0.51s" d="M-3 0 C -2 -50.9 -2.1 -84.8 -7.0 -113.0 C -5.0 -79.1 6 -45.2 4 0 Z" fill="#4fb82c"/></g><g transform="translate(176 352)"><path class="blade" style="--d:0.60s" d="M-3 0 C -2 -36.0 2.7 -60.0 9.0 -80.0 C 11.0 -56.0 6 -32.0 4 0 Z" fill="#7bd93e"/></g><g transform="translate(184 352)"><path class="blade" style="--d:0.69s" d="M-3 0 C -2 -52.6 3.3 -87.8 11.0 -117.0 C 13.0 -81.9 6 -46.8 4 0 Z" fill="#4fb82c"/></g><g transform="translate(192 352)"><path class="blade" style="--d:0.78s" d="M-3 0 C -2 -37.8 1.5 -63.0 5.0 -84.0 C 7.0 -58.8 6 -33.6 4 0 Z" fill="#7bd93e"/></g><g transform="translate(200 352)"><path class="blade" style="--d:0.87s" d="M-3 0 C -2 -54.5 2.1 -90.8 7.0 -121.0 C 9.0 -84.7 6 -48.4 4 0 Z" fill="#4fb82c"/></g><g transform="translate(208 352)"><path class="blade" style="--d:0.15s" d="M-3 0 C -2 -39.6 2.7 -66.0 9.0 -88.0 C 11.0 -61.6 6 -35.2 4 0 Z" fill="#7bd93e"/></g><g transform="translate(216 352)"><path class="blade" style="--d:0.24s" d="M-3 0 C -2 -24.8 3.3 -41.2 11.0 -55.0 C 13.0 -38.5 6 -22.0 4 0 Z" fill="#4fb82c"/></g><g transform="translate(224 352)"><path class="blade" style="--d:0.33s" d="M-3 0 C -2 -41.4 1.5 -69.0 5.0 -92.0 C 7.0 -64.4 6 -36.8 4 0 Z" fill="#7bd93e"/></g><g transform="translate(232 352)"><path class="blade" style="--d:0.42s" d="M-3 0 C -2 -26.6 2.1 -44.2 7.0 -59.0 C 9.0 -41.3 6 -23.6 4 0 Z" fill="#4fb82c"/></g><g transform="translate(240 352)"><path class="blade" style="--d:0.51s" d="M-3 0 C -2 -43.2 2.7 -72.0 9.0 -96.0 C 11.0 -67.2 6 -38.4 4 0 Z" fill="#7bd93e"/></g><g transform="translate(248 352)"><path class="blade" style="--d:0.60s" d="M-3 0 C -2 -28.4 3.3 -47.2 11.0 -63.0 C 13.0 -44.1 6 -25.2 4 0 Z" fill="#4fb82c"/></g><g transform="translate(256 352)"><path class="blade" style="--d:0.69s" d="M-3 0 C -2 -45.0 1.5 -75.0 5.0 -100.0 C 7.0 -70.0 6 -40.0 4 0 Z" fill="#7bd93e"/></g><g transform="translate(264 352)"><path class="blade" style="--d:0.78s" d="M-3 0 C -2 -30.2 2.1 -50.2 7.0 -67.0 C 9.0 -46.9 6 -26.8 4 0 Z" fill="#4fb82c"/></g><g transform="translate(272 352)"><path class="blade" style="--d:0.87s" d="M-3 0 C -2 -46.8 2.7 -78.0 9.0 -104.0 C 11.0 -72.8 6 -41.6 4 0 Z" fill="#7bd93e"/></g><g transform="translate(280 352)"><path class="blade" style="--d:0.15s" d="M-3 0 C -2 -31.9 3.3 -53.2 11.0 -71.0 C 13.0 -49.7 6 -28.4 4 0 Z" fill="#4fb82c"/></g></g><g class="leaves"><g transform="translate(141.0 348) rotate(-168)"><path class="leaf" style="--d:0.50s" d="M0 0 Q 22.1 -20.4 64.6 0 Q 22.1 20.4 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(143.0 348) rotate(-152)"><path class="leaf" style="--d:0.57s" d="M0 0 Q 18.2 -16.8 53.2 0 Q 18.2 16.8 0 0 Z" fill="#19b9b4"/></g><g transform="translate(145.0 348) rotate(-136)"><path class="leaf" style="--d:0.64s" d="M0 0 Q 24.7 -22.8 72.2 0 Q 24.7 22.8 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(147.0 348) rotate(-120)"><path class="leaf" style="--d:0.71s" d="M0 0 Q 19.5 -18.0 57.0 0 Q 19.5 18.0 0 0 Z" fill="#19b9b4"/></g><g transform="translate(149.0 348) rotate(-102)"><path class="leaf" style="--d:0.78s" d="M0 0 Q 23.4 -21.6 68.4 0 Q 23.4 21.6 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(151.0 348) rotate(-80)"><path class="leaf" style="--d:0.85s" d="M0 0 Q 23.4 -21.6 68.4 0 Q 23.4 21.6 0 0 Z" fill="#19b9b4"/></g><g transform="translate(153.0 348) rotate(-62)"><path class="leaf" style="--d:0.92s" d="M0 0 Q 19.5 -18.0 57.0 0 Q 19.5 18.0 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(155.0 348) rotate(-46)"><path class="leaf" style="--d:0.99s" d="M0 0 Q 24.7 -22.8 72.2 0 Q 24.7 22.8 0 0 Z" fill="#19b9b4"/></g><g transform="translate(157.0 348) rotate(-30)"><path class="leaf" style="--d:1.06s" d="M0 0 Q 18.2 -16.8 53.2 0 Q 18.2 16.8 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(159.0 348) rotate(-14)"><path class="leaf" style="--d:1.13s" d="M0 0 Q 22.1 -20.4 64.6 0 Q 22.1 20.4 0 0 Z" fill="#19b9b4"/></g></g><g class="stems"><path class="stem" pathLength="1" style="--d:0.40s" d="M150 350 C 146 300, 156 240, 150 146"/><path class="stem" pathLength="1" style="--d:0.70s" d="M146 350 C 128 312, 98 272, 92 186"/><path class="stem" pathLength="1" style="--d:0.90s" d="M154 350 C 176 308, 214 266, 210 176"/></g><g class="leaves"><g transform="translate(149.0 318.6) rotate(-37.6)"><path class="leaf" style="--d:0.82s" d="M0 0 Q 13.7 -12.6 39.9 0 Q 13.7 12.6 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(149.5 298.1) rotate(-140.2)"><path class="leaf" style="--d:1.01s" d="M0 0 Q 12.9 -11.9 37.6 0 Q 12.9 11.9 0 0 Z" fill="#19b9b4"/></g><g transform="translate(150.3 276.1) rotate(-35.7)"><path class="leaf" style="--d:1.20s" d="M0 0 Q 12.1 -11.2 35.3 0 Q 12.1 11.2 0 0 Z" fill="#7ff3e6"/></g><g transform="translate(151.2 252.4) rotate(-140.1)"><path class="leaf" style="--d:1.40s" d="M0 0 Q 11.3 -10.4 33.1 0 Q 11.3 10.4 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(151.8 226.6) rotate(-37.1)"><path class="leaf" style="--d:1.59s" d="M0 0 Q 10.5 -9.7 30.8 0 Q 10.5 9.7 0 0 Z" fill="#19b9b4"/></g><g transform="translate(151.9 198.5) rotate(-142.6)"><path class="leaf" style="--d:1.78s" d="M0 0 Q 9.8 -9.0 28.5 0 Q 9.8 9.0 0 0 Z" fill="#7ff3e6"/></g><g transform="translate(134.0 326.6) rotate(-65.8)"><path class="leaf" style="--d:1.12s" d="M0 0 Q 13.7 -12.6 39.9 0 Q 13.7 12.6 0 0 Z" fill="#19b9b4"/></g><g transform="translate(126.2 311.5) rotate(-168.7)"><path class="leaf" style="--d:1.31s" d="M0 0 Q 12.9 -11.9 37.6 0 Q 12.9 11.9 0 0 Z" fill="#7ff3e6"/></g><g transform="translate(118.3 294.9) rotate(-62.1)"><path class="leaf" style="--d:1.50s" d="M0 0 Q 12.1 -11.2 35.3 0 Q 12.1 11.2 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(110.8 276.6) rotate(-162.5)"><path class="leaf" style="--d:1.70s" d="M0 0 Q 11.3 -10.4 33.1 0 Q 11.3 10.4 0 0 Z" fill="#19b9b4"/></g><g transform="translate(104.0 255.9) rotate(-54.1)"><path class="leaf" style="--d:1.89s" d="M0 0 Q 10.5 -9.7 30.8 0 Q 10.5 9.7 0 0 Z" fill="#7ff3e6"/></g><g transform="translate(98.2 232.4) rotate(-153.5)"><path class="leaf" style="--d:2.08s" d="M0 0 Q 9.8 -9.0 28.5 0 Q 9.8 9.0 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(168.7 324.4) rotate(-7.3)"><path class="leaf" style="--d:1.32s" d="M0 0 Q 13.7 -12.6 39.9 0 Q 13.7 12.6 0 0 Z" fill="#7ff3e6"/></g><g transform="translate(178.1 308.1) rotate(-112.7)"><path class="leaf" style="--d:1.51s" d="M0 0 Q 12.9 -11.9 37.6 0 Q 12.9 11.9 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(187.4 290.5) rotate(-12.1)"><path class="leaf" style="--d:1.70s" d="M0 0 Q 12.1 -11.2 35.3 0 Q 12.1 11.2 0 0 Z" fill="#19b9b4"/></g><g transform="translate(195.8 271.0) rotate(-121.1)"><path class="leaf" style="--d:1.90s" d="M0 0 Q 11.3 -10.4 33.1 0 Q 11.3 10.4 0 0 Z" fill="#7ff3e6"/></g><g transform="translate(202.8 249.2) rotate(-23.2)"><path class="leaf" style="--d:2.09s" d="M0 0 Q 10.5 -9.7 30.8 0 Q 10.5 9.7 0 0 Z" fill="#2ee6d6"/></g><g transform="translate(207.8 224.6) rotate(-133.8)"><path class="leaf" style="--d:2.28s" d="M0 0 Q 9.8 -9.0 28.5 0 Q 9.8 9.0 0 0 Z" fill="#19b9b4"/></g></g><g class="heads"><g transform="translate(150 142) rotate(0) scale(1.0)"><g transform="rotate(0)"><path class="petal" style="--d:1.90s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(72)"><path class="petal" style="--d:2.02s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(144)"><path class="petal" style="--d:2.14s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(216)"><path class="petal" style="--d:2.26s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(288)"><path class="petal" style="--d:2.38s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><circle class="core" style="--d:2.10s" r="5" fill="#fff1a8"/></g><g transform="translate(92 182) rotate(-12) scale(0.82)"><g transform="rotate(0)"><path class="petal" style="--d:2.20s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(72)"><path class="petal" style="--d:2.32s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(144)"><path class="petal" style="--d:2.44s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(216)"><path class="petal" style="--d:2.56s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(288)"><path class="petal" style="--d:2.68s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><circle class="core" style="--d:2.40s" r="5" fill="#fff1a8"/></g><g transform="translate(210 172) rotate(10) scale(0.86)"><g transform="rotate(0)"><path class="petal" style="--d:2.40s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(72)"><path class="petal" style="--d:2.52s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(144)"><path class="petal" style="--d:2.64s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(216)"><path class="petal" style="--d:2.76s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><g transform="rotate(288)"><path class="petal" style="--d:2.88s" d="M0 0 C -11 -9 -12 -32 0 -40 C 12 -32 11 -9 0 0 Z" fill="#ffffff" stroke="#bff6ff" stroke-width="1"/></g><circle class="core" style="--d:2.60s" r="5" fill="#fff1a8"/></g></g><g class="flies"><circle class="fly a" style="--dx:-20px;--dl:2.40s;--du:3.2s" cx="30" cy="70" r="1.6"/><circle class="fly b" style="--dx:9px;--dl:2.85s;--du:3.9s" cx="83" cy="141" r="2.1"/><circle class="fly a" style="--dx:-2px;--dl:3.30s;--du:4.6s" cx="136" cy="212" r="2.6"/><circle class="fly b" style="--dx:-13px;--dl:3.75s;--du:5.3s" cx="189" cy="283" r="1.6"/><circle class="fly a" style="--dx:16px;--dl:4.20s;--du:6.0s" cx="242" cy="104" r="2.1"/><circle class="fly b" style="--dx:5px;--dl:4.65s;--du:3.2s" cx="55" cy="175" r="2.6"/><circle class="fly a" style="--dx:-6px;--dl:5.10s;--du:3.9s" cx="108" cy="246" r="1.6"/><circle class="fly b" style="--dx:-17px;--dl:2.40s;--du:4.6s" cx="161" cy="317" r="2.1"/><circle class="fly a" style="--dx:12px;--dl:2.85s;--du:5.3s" cx="214" cy="138" r="2.6"/><circle class="fly b" style="--dx:1px;--dl:3.30s;--du:6.0s" cx="267" cy="209" r="1.6"/><circle class="fly a" style="--dx:-10px;--dl:3.75s;--du:3.2s" cx="80" cy="280" r="2.1"/><circle class="fly b" style="--dx:19px;--dl:4.20s;--du:3.9s" cx="133" cy="101" r="2.6"/><circle class="fly a" style="--dx:8px;--dl:4.65s;--du:4.6s" cx="186" cy="172" r="1.6"/><circle class="fly b" style="--dx:-3px;--dl:5.10s;--du:5.3s" cx="239" cy="243" r="2.1"/><circle class="fly a" style="--dx:-14px;--dl:2.40s;--du:6.0s" cx="52" cy="314" r="2.6"/><circle class="fly b" style="--dx:15px;--dl:2.85s;--du:3.2s" cx="105" cy="135" r="1.6"/><circle class="fly a" style="--dx:4px;--dl:3.30s;--du:3.9s" cx="158" cy="206" r="2.1"/><circle class="fly b" style="--dx:-7px;--dl:3.75s;--du:4.6s" cx="211" cy="277" r="2.6"/><circle class="fly a" style="--dx:-18px;--dl:4.20s;--du:5.3s" cx="264" cy="98" r="1.6"/><circle class="fly b" style="--dx:11px;--dl:4.65s;--du:6.0s" cx="77" cy="169" r="2.1"/></g></svg>
+  <p class="intro-text" aria-live="polite"><span class="w w1">Hello,</span> <span class="w w2">Uesugi-san</span></p>
+  <button class="intro-skip" id="intro-skip" type="button" aria-label="Skip the opening">
+    <span>Skip</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6"/><path d="M13 6l6 6-6 6"/></svg>
+  </button>
+</div>
+
+<script>
+/* The opening: lifts away by itself after a few seconds, or right away when skipped */
+(function () {
+  var intro = document.getElementById('intro');
+  var root = document.documentElement;
+  if (!intro) return;
+  if (!root.classList.contains('intro-on')) { intro.remove(); return; }
+
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    root.classList.add('intro-go');
+    intro.classList.add('is-leaving');
+    setTimeout(function () {
+      intro.remove();
+      root.classList.remove('intro-on');
+    }, 1000);
+  }
+
+  document.getElementById('intro-skip').addEventListener('click', finish);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') finish(); });
+  setTimeout(finish, 6000);
+})();
+</script>
 
 <header class="site-header">
   <div class="wrap">
@@ -1763,6 +2192,23 @@ html.viewing {
 
 <div class="music-hint" id="music-hint" role="status" hidden>Tap anywhere to start the music</div>
 
+<div class="music-ask" id="music-ask" role="dialog" aria-modal="true" aria-labelledby="music-ask-title" hidden>
+  <div class="ask-card">
+    <div class="ask-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+    </div>
+    <h2 id="music-ask-title">Play background music?</h2>
+    <p id="music-ask-text">Music will play while you look around.</p>
+    <div class="ask-actions">
+      <button class="ask-btn ask-yes" id="music-yes" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+        <span>Play music</span>
+      </button>
+      <button class="ask-btn ask-no" id="music-no" type="button">No</button>
+    </div>
+  </div>
+</div>
+
 <dialog class="viewer" id="lightbox" aria-label="Photo viewer">
   <button class="close" type="button">Close</button>
   <img class="zoom" alt="">
@@ -2064,14 +2510,17 @@ var GALLERY_SQUARES = 6;
 
    - Upload your song to GitHub next to index.html (an .mp3 works everywhere).
    - Type its exact file name below. Use "" for no music at all.
-   - The music tries to start by itself after the delay below. Some browsers
-     block that, so it also starts on the visitor's first tap.
-     The round button pauses and plays it.
+   - A glass question ("Play background music?") appears in front of the
+     screen. Tapping Play starts the music, tapping No keeps it off.
+   - The music also tries to start by itself after the delay below, and
+     the question disappears if a browser allows that.
+   - The round button above the bottom bar pauses and plays it later.
    ========================================================== */
 var MUSIC_FILE = "Bgmusic.mp3";
 var MUSIC_VOLUME = 1;               /* 0 is silent, 1 is normal full volume */
 var MUSIC_AUTOPLAY_DELAY = 1000;    /* wait this long (milliseconds) before starting */
-var MUSIC_START_ON_FIRST_TAP = true;
+var MUSIC_ASK = true;               /* show the question in front of the screen */
+var MUSIC_START_ON_FIRST_TAP = true; /* only used when MUSIC_ASK is false */
 
 /* ---------- You don't need to change anything below this line ---------- */
 (function () {
@@ -2317,11 +2766,28 @@ var MUSIC_START_ON_FIRST_TAP = true;
 </script>
 
 <script>
-/* Background music: starts on the first tap, and the round button pauses or plays it */
+/* Background music: a glass question in front of the screen, plus a round pause/play button */
 (function () {
   var btn = document.getElementById('music');
   var hint = document.getElementById('music-hint');
+  var ask = document.getElementById('music-ask');
+  var yes = document.getElementById('music-yes');
+  var no = document.getElementById('music-no');
+  var askTitle = document.getElementById('music-ask-title');
+  var askText = document.getElementById('music-ask-text');
+  var root = document.documentElement;
   if (!btn) return;
+
+  function closeAsk() {
+    if (!ask || ask.hidden || ask.classList.contains('is-closing')) return;
+    ask.classList.add('is-closing');
+    root.classList.remove('asking');
+    setTimeout(function () {
+      ask.hidden = true;
+      ask.classList.remove('is-closing');
+    }, 400);
+  }
+
   if (typeof MUSIC_FILE === 'undefined' || !MUSIC_FILE) { btn.hidden = true; return; }
 
   var audio = new Audio(MUSIC_FILE);
@@ -2329,8 +2795,9 @@ var MUSIC_START_ON_FIRST_TAP = true;
   audio.preload = 'metadata';
   audio.volume = typeof MUSIC_VOLUME === 'number' ? Math.max(0, Math.min(1, MUSIC_VOLUME)) : 1;
 
-  var wantsMusic = true;   /* turns false when the visitor pauses on purpose */
+  var wantsMusic = true;   /* turns false when the visitor says No or pauses on purpose */
   var resumeLater = false; /* was playing when the tab was hidden */
+  var asking = !!ask && (typeof MUSIC_ASK === 'undefined' || !!MUSIC_ASK);
 
   function sync() {
     var on = !audio.paused;
@@ -2347,9 +2814,20 @@ var MUSIC_START_ON_FIRST_TAP = true;
     if (hint) hint.hidden = true;
   }
 
-  audio.addEventListener('play', function () { sync(); hideHint(); });
+  audio.addEventListener('play', function () { sync(); hideHint(); closeAsk(); });
   audio.addEventListener('pause', sync);
-  audio.addEventListener('error', function () { btn.hidden = true; }); /* file not found */
+  audio.addEventListener('error', function () { /* the music file could not be loaded */
+    btn.hidden = true;
+    if (asking && !ask.hidden) {
+      /* Keep the card on screen and say what is wrong, so it is easy to fix */
+      askTitle.textContent = "Music isn't available";
+      askText.textContent = 'The music file (' + MUSIC_FILE + ') was not found. Check that it is uploaded next to index.html and that the name matches exactly.';
+      yes.hidden = true;
+      no.textContent = 'OK';
+    } else {
+      closeAsk();
+    }
+  });
 
   btn.addEventListener('click', function () {
     if (audio.paused) { wantsMusic = true; tryPlay().catch(function () {}); }
@@ -2368,21 +2846,43 @@ var MUSIC_START_ON_FIRST_TAP = true;
     tryPlay().then(stopWaiting).catch(function () {}); /* blocked: wait for a tap */
   }
 
-  /* 1. Try to start by itself after a short wait (some browsers allow it) */
+  /* The question in front of the screen */
+  if (asking) {
+    ask.hidden = false;
+    root.classList.add('asking');
+    yes.focus({ preventScroll: true });
+
+    yes.addEventListener('click', function () {
+      wantsMusic = true;
+      tryPlay().then(closeAsk).catch(closeAsk);
+    });
+
+    no.addEventListener('click', function () {
+      wantsMusic = false;
+      stopWaiting();
+      closeAsk();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !ask.hidden) no.click();
+    });
+  }
+
+  /* Try to start by itself after a short wait (some browsers allow it) */
   var delay = typeof MUSIC_AUTOPLAY_DELAY === 'number' ? MUSIC_AUTOPLAY_DELAY : 1000;
   setTimeout(function () {
     if (!wantsMusic || !audio.paused) return;
     tryPlay().then(stopWaiting).catch(function () {
-      /* The browser said no: tell the visitor a tap will start it */
-      if (hint && audio.paused) {
+      /* Blocked. With the question open that is the way in; otherwise show a note */
+      if (!asking && hint && audio.paused) {
         hint.hidden = false;
         setTimeout(hideHint, 8000);
       }
     });
   }, delay);
 
-  /* 2. If the browser says no, start on the first tap or key press instead */
-  if (typeof MUSIC_START_ON_FIRST_TAP === 'undefined' || MUSIC_START_ON_FIRST_TAP) {
+  /* Without the question, start on the first tap or key press instead */
+  if (!asking && (typeof MUSIC_START_ON_FIRST_TAP === 'undefined' || MUSIC_START_ON_FIRST_TAP)) {
     starters.forEach(function (t) { document.addEventListener(t, begin); });
   }
 
