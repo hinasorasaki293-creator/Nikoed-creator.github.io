@@ -2901,5 +2901,153 @@ var MUSIC_START_ON_FIRST_TAP = true; /* only used when MUSIC_ASK is false */
 })();
 </script>
 
-</body>
-</html>
+<script>
+/* ===== MUSIC PLAYER: 3 songs. Edit the titles and file names below. ===== */
+var MUSIC_TRACKS = [
+  { title: "Arigatou no Hana", file: "Gotoubun no hanayome movie Ending Full _五等分の花嫁_ありがとうの花__ Color Coded Lyrics [kan_rom_eng](MP3_70K).mp3" },
+  { title: "Day 1", file: "Day 1(MP3_70K).mp3" },
+  { title: "Gotoubun no Katachi", file: "The Quintessential Quintuplets 2 - Opening _ Gotoubun no Katachi(MP3_70K).mp3" }
+];
+var MUSIC_VOL = 1; /* 0 silent, 1 full */
+
+(function () {
+  var TRACKS = MUSIC_TRACKS.filter(function (t) { return t && t.file; });
+  if (!TRACKS.length) return;
+  var root = document.documentElement;
+
+  /* Switch the old single-song music off */
+  var oldNo = document.getElementById('music-no');
+  var oldAsk = document.getElementById('music-ask');
+  var oldBtn = document.getElementById('music');
+  if (oldNo) oldNo.click();
+  if (oldAsk) oldAsk.hidden = true;
+  if (oldBtn) oldBtn.hidden = true;
+  root.classList.remove('asking');
+
+  /* Styles for the new panel */
+  var st = document.createElement('style');
+  st.textContent =
+    '.mp-panel{position:fixed;right:14px;bottom:calc(14px + 68px + 12px + 48px + 10px + env(safe-area-inset-bottom,0px));z-index:31;width:min(300px,100% - 28px);padding:14px;border-radius:24px;color:var(--ink);text-shadow:none;' +
+    'background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);' +
+    'box-shadow:0 0 0 1px rgba(43,36,49,.08),0 14px 34px rgba(70,50,110,.26),inset 0 1px 1px rgba(255,255,255,.95)}' +
+    '.mp-panel[hidden]{display:none}' +
+    '.mp-head{font-family:var(--display);font-weight:700;font-size:1.1rem;margin:0 4px 8px}' +
+    '.mp-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-top:6px;text-align:left;font-size:.95rem;background:rgba(255,255,255,.55);border:0;border-radius:16px;cursor:pointer}' +
+    '.mp-row b{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:var(--wash);font-family:var(--display);font-size:.85rem}' +
+    '.mp-row.on{background:#fff;box-shadow:0 0 0 2px var(--ink)}' +
+    '.mp-row.on b{background:var(--ink);color:#fff}' +
+    '.mp-row.bad{opacity:.5}' +
+    '.mp-ctrl{display:flex;justify-content:center;gap:14px;margin-top:12px}' +
+    '.mp-ctrl button{display:grid;place-items:center;width:44px;height:44px;padding:0;background:rgba(255,255,255,.8);border:0;border-radius:50%;box-shadow:0 0 0 1px rgba(43,36,49,.1),0 6px 14px rgba(70,50,110,.2);cursor:pointer}' +
+    '.mp-ctrl svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.mp-ctrl .pp .pa{display:none}.mp-ctrl .pp.playing .pl{display:none}.mp-ctrl .pp.playing .pa{display:block}';
+  document.head.appendChild(st);
+
+  var ICON_NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>';
+
+  /* Round button */
+  var btn = document.createElement('button');
+  btn.className = 'music';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Choose music');
+  btn.innerHTML = ICON_NOTE + '<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>';
+  document.body.appendChild(btn);
+
+  /* Panel */
+  var panel = document.createElement('div');
+  panel.className = 'mp-panel';
+  panel.hidden = true;
+  panel.innerHTML =
+    '<p class="mp-head">Music</p><div class="mp-list"></div>' +
+    '<div class="mp-ctrl">' +
+      '<button type="button" class="mp-prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7z"/><path d="M6 5v14"/></svg></button>' +
+      '<button type="button" class="pp" aria-label="Play or pause"><svg class="pl" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>' +
+      '<button type="button" class="mp-next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7z"/><path d="M18 5v14"/></svg></button>' +
+    '</div>';
+  document.body.appendChild(panel);
+
+  var list = panel.querySelector('.mp-list');
+  var pp = panel.querySelector('.pp');
+
+  /* Audio */
+  var audio = new Audio();
+  audio.preload = 'none';
+  audio.volume = Math.max(0, Math.min(1, MUSIC_VOL));
+  var cur = 0, wants = true, resumeLater = false;
+
+  var rows = TRACKS.map(function (t, i) {
+    var r = document.createElement('button');
+    r.type = 'button';
+    r.className = 'mp-row';
+    r.innerHTML = '<b>' + (i + 1) + '</b><span></span>';
+    r.querySelector('span').textContent = t.title || ('Song ' + (i + 1));
+    r.addEventListener('click', function () {
+      if (i === cur && !audio.paused) { wants = false; audio.pause(); }
+      else { wants = true; if (i !== cur || !audio.src) load(i); play(); }
+    });
+    list.appendChild(r);
+    return r;
+  });
+
+  function mark() {
+    rows.forEach(function (r, i) { r.classList.toggle('on', i === cur); });
+  }
+  function load(i) {
+    cur = (i + TRACKS.length) % TRACKS.length;
+    audio.src = TRACKS[cur].file;
+    rows[cur].classList.remove('bad');
+    mark();
+  }
+  function play() {
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function sync() {
+    var on = !audio.paused;
+    btn.classList.toggle('is-playing', on);
+    pp.classList.toggle('playing', on);
+  }
+
+  audio.addEventListener('play', sync);
+  audio.addEventListener('pause', sync);
+  audio.addEventListener('ended', function () { load(cur + 1); play(); });
+  audio.addEventListener('error', function () {
+    rows[cur].classList.add('bad');
+    rows[cur].querySelector('span').textContent = (TRACKS[cur].title || 'Song') + ' (file not found)';
+  });
+
+  pp.addEventListener('click', function () {
+    if (audio.paused) { wants = true; if (!audio.src) load(cur); play(); }
+    else { wants = false; audio.pause(); }
+  });
+  panel.querySelector('.mp-prev').addEventListener('click', function () { wants = true; load(cur - 1); play(); });
+  panel.querySelector('.mp-next').addEventListener('click', function () { wants = true; load(cur + 1); play(); });
+
+  /* Open / close the panel */
+  btn.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = !panel.hidden; });
+  panel.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.addEventListener('click', function () { panel.hidden = true; });
+
+  /* The question in front of the screen */
+  var ask = document.createElement('div');
+  ask.className = 'music-ask';
+  ask.setAttribute('role', 'dialog');
+  ask.setAttribute('aria-modal', 'true');
+  ask.innerHTML =
+    '<div class="ask-card"><div class="ask-icon">' + ICON_NOTE + '</div>' +
+    '<h2>Play background music?</h2><p>Pick from ' + TRACKS.length + ' songs any time with the music button.</p>' +
+    '<div class="ask-actions"><button class="ask-btn ask-yes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Play music</span></button>' +
+    '<button class="ask-btn ask-no" type="button">No</button></div></div>';
+  document.body.appendChild(ask);
+  root.classList.add('asking');
+
+  function closeAsk() {
+    if (ask.classList.contains('is-closing')) return;
+    ask.classList.add('is-closing');
+    root.classList.remove('asking');
+    setTimeout(function () { ask.remove(); }, 400);
+  }
+  var yes = ask.querySelector('.ask-yes');
+  var no = ask.querySelector('.ask-no');
+  yes.addEventListener('click', function () { wants = true; load(0); play(); closeAsk(); });
+  no.addEventListener('cli
