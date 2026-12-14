@@ -1705,3 +1705,69 @@ var GALLERY_SQUARES = 6;
 
 </body>
                                                   </html>
+<style>
+.egg-ring {
+  position: fixed;
+  z-index: 200;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 5px solid #a9d9b1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 16px 4px rgba(169, 217, 177, 0.9),
+    inset 0 0 8px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  animation: egg-ring 1s ease-out forwards;
+}
+
+.egg-ring::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: #fff;
+  border: 2px solid #a9d9b1;
+  transform: rotate(45deg);
+}
+
+@keyframes egg-ring {
+  0%   { transform: scale(0.3); opacity: 0; }
+  20%  { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes egg-fade {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-ring { animation: egg-fade 1s linear forwards; }
+}
+</style>
+
+<script>
+(function () {
+  var viewer = document.getElementById('lightbox');
+
+  document.addEventListener('pointerdown', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG') return;
+    if (!/yotsuba/i.test(img.currentSrc || img.src)) return;
+
+    var ring = document.createElement('span');
+    ring.className = 'egg-ring';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+    ring.setAttribute('aria-hidden', 'true');
+
+    (viewer && viewer.open ? viewer : document.body).appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 1000);
+  });
+})();
+</script>
