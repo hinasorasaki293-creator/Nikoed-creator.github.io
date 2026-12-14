@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NAKANO | The Quintessential Quintuplets fan site</title>
+<title>NIKOED | The Quintessential Quintuplets fan site</title>
 <meta name="description" content="NIKOED is a fan site for the five Nakano sisters from The Quintessential Quintuplets.">
 <meta name="theme-color" content="#ffffff">
 
@@ -12,6 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 
 <script>
+document.documentElement.classList.add('js');
+
 /* If a photo file is missing, hide the broken image and show a tinted placeholder instead. */
 function miss(img) {
   var box = img.closest('.tile, .shot');
@@ -45,7 +47,7 @@ function miss(img) {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: 84px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -117,6 +119,13 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
+.site-header::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, #f3b5c1 0 20%, #cfaee6 0 40%, #a9c3ee 0 60%, #a9d9b1 0 80%, #f3b98c 0 100%);
+}
+
 .site-header .wrap {
   display: flex;
   align-items: center;
@@ -153,6 +162,8 @@ button {
 
 /* HERO */
 .hero {
+  position: relative;
+  overflow: hidden;
   min-height: clamp(250px, 38vw, 420px);
   display: flex;
   align-items: flex-end;
@@ -164,11 +175,73 @@ button {
 }
 
 .hero-inner {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px;
   padding-block: 48px;
+}
+
+/* Opening moment: five colour panels lift away one after another */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  pointer-events: none;
+}
+
+.curtain span {
+  flex: 1;
+  background: var(--c);
+  animation: lift 0.95s cubic-bezier(0.76, 0, 0.24, 1) calc(0.2s + var(--n) * 0.1s) both;
+}
+
+@keyframes lift {
+  to { transform: translateY(-101%); }
+}
+
+.hero h1,
+.hero .lede,
+.hero .jp {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1s both;
+}
+
+.hero .lede { animation-delay: 1.1s; }
+.hero .jp { animation-delay: 1.2s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* Petals drifting down the banner, in the five sister colours */
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.petal {
+  position: absolute;
+  top: -30px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  border-radius: 150% 0 150% 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  animation: petal var(--d) linear var(--delay) infinite;
+}
+
+@keyframes petal {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.9; }
+  90%  { opacity: 0.9; }
+  100% { transform: translate3d(var(--sway), 480px, 0) rotate(540deg); opacity: 0; }
 }
 
 .hero h1 {
@@ -407,6 +480,16 @@ button {
   line-height: 1.2;
 }
 
+.block h2::after {
+  content: "";
+  display: block;
+  width: 96px;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f3b5c1 0 20%, #cfaee6 0 40%, #a9c3ee 0 60%, #a9d9b1 0 80%, #f3b98c 0 100%);
+}
+
 .block .sub {
   margin-top: 8px;
   color: #4f4859;
@@ -441,7 +524,8 @@ button {
 }
 
 .belt-viewport {
-  margin-top: 28px;
+  margin-top: 20px;
+  padding: 8px 0 28px;
   overflow: hidden;
 }
 
@@ -457,6 +541,7 @@ button {
   width: var(--belt-h);
   height: var(--belt-h);
   margin-right: 16px;
+  box-shadow: 0 10px 24px rgba(70, 50, 110, 0.2);
 }
 
 /* Square boxes for square (1:1) pictures: the picture fills the whole box */
@@ -493,18 +578,50 @@ button {
 
 .profile .shot {
   width: 100%;
-  max-width: 440px;
-  aspect-ratio: 1 / 1;
+  max-width: 420px;
+  aspect-ratio: 5 / 6;
   justify-self: center;
+  border-radius: 999px 999px 28px 28px;
+  box-shadow: 14px 14px 0 var(--c);
 }
 
 .profile .shot img {
   object-fit: cover;
+  object-position: center top;
 }
 
 .profile-text {
+  position: relative;
+  isolation: isolate;
   padding-left: 18px;
   border-left: 4px solid var(--c);
+}
+
+/* A big faint number behind each description: 一 to 五 */
+.profile-text::before {
+  content: attr(data-num);
+  position: absolute;
+  top: -0.25em;
+  right: 0;
+  z-index: -1;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 7rem;
+  line-height: 1;
+  color: var(--c);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.js .profile {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.js .profile.in {
+  opacity: 1;
+  transform: none;
 }
 
 .profile-text h3 {
@@ -525,7 +642,7 @@ button {
     gap: 56px;
   }
 
-  .profile:nth-child(odd) .shot { grid-column: 2; grid-row: 1; justify-self: end; }
+  .profile:nth-child(odd) .shot { grid-column: 2; grid-row: 1; justify-self: end; box-shadow: -14px 14px 0 var(--c); }
   .profile:nth-child(odd) .profile-text { grid-column: 1; grid-row: 1; }
   .profile:nth-child(even) .shot { grid-column: 1; grid-row: 1; justify-self: start; }
   .profile:nth-child(even) .profile-text { grid-column: 2; grid-row: 1; }
@@ -565,11 +682,16 @@ button {
 }
 
 .tile img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.tile:not(.no-img):hover img {
+  transform: scale(1.06);
 }
 
 .t1 { grid-column: span 2; grid-row: span 2; }
@@ -635,6 +757,38 @@ dialog img {
 
 .about-grid p + p {
   margin-top: 1em;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.numbers li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.numbers span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--c);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.7), 0 6px 14px rgba(70, 50, 110, 0.15);
+}
+
+.numbers small {
+  font-size: 0.8rem;
+  color: #4f4859;
 }
 
 @media (min-width: 760px) {
@@ -788,6 +942,10 @@ dialog img {
   .belt-track {
     --belt-h: 200px;
   }
+
+  .profile-text::before {
+    font-size: 5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -814,7 +972,25 @@ dialog img {
   }
 
   .dock-pill,
-  .dock-btn {
+  .dock-btn,
+  .tile img {
+    transition: none;
+  }
+
+  .curtain,
+  .petals {
+    display: none;
+  }
+
+  .hero h1,
+  .hero .lede,
+  .hero .jp {
+    animation: none;
+  }
+
+  .js .profile {
+    opacity: 1;
+    transform: none;
     transition: none;
   }
 }
@@ -836,6 +1012,14 @@ dialog img {
 
 <main id="top">
   <section class="hero">
+    <div class="curtain" aria-hidden="true">
+      <span class="ichika" style="--n:0"></span>
+      <span class="nino" style="--n:1"></span>
+      <span class="miku" style="--n:2"></span>
+      <span class="yotsuba" style="--n:3"></span>
+      <span class="itsuki" style="--n:4"></span>
+    </div>
+    <div class="petals" id="petals" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div>
         <h1>The Quintessential Quintuplets</h1>
@@ -958,7 +1142,7 @@ dialog img {
       <div class="profiles">
         <article class="profile yotsuba">
           <div class="shot yotsuba" data-alt="Yotsuba Nakano"></div>
-          <div class="profile-text">
+          <div class="profile-text" data-num="四">
             <p class="role">Fourth sister</p>
             <h3>Yotsuba Nakano <span lang="ja">四葉</span></h3>
             <p>Cheerful and athletic, Yotsuba is always the first to volunteer. She joins clubs and teams just to lend a hand, and her good mood is catching.</p>
@@ -967,7 +1151,7 @@ dialog img {
 
         <article class="profile itsuki">
           <div class="shot itsuki" data-alt="Itsuki Nakano"></div>
-          <div class="profile-text">
+          <div class="profile-text" data-num="五">
             <p class="role">Youngest sister</p>
             <h3>Itsuki Nakano <span lang="ja">五月</span></h3>
             <p>Earnest and hardworking, Itsuki takes everything seriously, studying included. She also has a big appetite and never says no to good food.</p>
@@ -976,7 +1160,7 @@ dialog img {
 
         <article class="profile miku">
           <div class="shot miku" data-alt="Miku Nakano"></div>
-          <div class="profile-text">
+          <div class="profile-text" data-num="三">
             <p class="role">Third sister</p>
             <h3>Miku Nakano <span lang="ja">三玖</span></h3>
             <p>Quiet and shy, Miku keeps her feelings close. She loves history, especially the Sengoku era, and her headphones are never far away.</p>
@@ -985,7 +1169,7 @@ dialog img {
 
         <article class="profile nino">
           <div class="shot nino" data-alt="Nino Nakano"></div>
-          <div class="profile-text">
+          <div class="profile-text" data-num="二">
             <p class="role">Second sister</p>
             <h3>Nino Nakano <span lang="ja">二乃</span></h3>
             <p>Confident and fashionable, Nino speaks her mind and looks out for her sisters fiercely. She is also a very good cook.</p>
@@ -994,7 +1178,7 @@ dialog img {
 
         <article class="profile ichika">
           <div class="shot ichika" data-alt="Ichika Nakano"></div>
-          <div class="profile-text">
+          <div class="profile-text" data-num="一">
             <p class="role">Eldest sister</p>
             <h3>Ichika Nakano <span lang="ja">一花</span></h3>
             <p>The eldest, an aspiring actress with a playful side. She likes to tease, and she often plays the big sister for the rest of them.</p>
@@ -1017,6 +1201,13 @@ dialog img {
         <div>
           <p>NIKOED is a fan-made site for The Quintessential Quintuplets, the manga by Negi Haruba. In Japan the series is called 五等分の花嫁 (Gotōbun no Hanayome).</p>
           <p>The sisters are listed above in birth order, and their names carry the numbers one through five: 一花, 二乃, 三玖, 四葉 and 五月.</p>
+          <ul class="numbers" aria-label="The five sisters by number">
+            <li class="ichika"><span lang="ja">一</span><small>Ichika</small></li>
+            <li class="nino"><span lang="ja">二</span><small>Nino</small></li>
+            <li class="miku"><span lang="ja">三</span><small>Miku</small></li>
+            <li class="yotsuba"><span lang="ja">四</span><small>Yotsuba</small></li>
+            <li class="itsuki"><span lang="ja">五</span><small>Itsuki</small></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -1255,6 +1446,22 @@ var GALLERY_SQUARES = 6;
     return img;
   }
 
+  /* Petals falling across the banner (skipped if the device prefers less motion) */
+  var petalBox = document.getElementById('petals');
+  if (petalBox && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var rnd = function (n) { return Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; };
+    for (var k = 0; k < 14; k++) {
+      var petal = document.createElement('span');
+      petal.className = 'petal ' + colors[k % 5];
+      petal.style.setProperty('--x', ((k / 14) * 100 + rnd(k) * 6).toFixed(1) + '%');
+      petal.style.setProperty('--s', (10 + rnd(k + 20) * 12).toFixed(0) + 'px');
+      petal.style.setProperty('--d', (9 + rnd(k + 40) * 7).toFixed(1) + 's');
+      petal.style.setProperty('--delay', '-' + (rnd(k + 60) * 14).toFixed(1) + 's');
+      petal.style.setProperty('--sway', ((rnd(k + 80) - 0.5) * 160).toFixed(0) + 'px');
+      petalBox.appendChild(petal);
+    }
+  }
+
   /* Sister photos */
   Array.prototype.forEach.call(document.querySelectorAll('.band-body .shot'), function (frame, i) {
     fill(frame, SISTER_PHOTOS[i], i + 1, frame.getAttribute('data-alt') || '');
@@ -1304,5 +1511,26 @@ var GALLERY_SQUARES = 6;
 })();
 </script>
 
+<script>
+/* The one-by-one sisters glide in as you scroll to them */
+(function () {
+  var items = document.querySelectorAll('.profile');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window) || calm) {
+    Array.prototype.forEach.call(items, function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  Array.prototype.forEach.call(items, function (el) { io.observe(el); });
+})();
+</script>
+
 </body>
-</html>
+      </html>
