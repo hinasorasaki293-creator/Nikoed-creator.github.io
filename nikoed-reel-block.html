@@ -1,0 +1,136 @@
+<!-- NIKOED REEL: paste this whole block right above </body> (below the last </script>) -->
+<style>
+.reel{max-width:960px;margin:0 auto;padding:0 20px}
+.reel h2{font-family:var(--display);text-align:center;margin-bottom:14px}
+.reel-stage{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 18px 50px rgba(43,36,49,.18);cursor:pointer;isolation:isolate}
+.reel-bg{position:absolute;inset:0;transition:background 1s ease;z-index:-1}
+.reel-title{position:absolute;top:7%;left:0;right:0;text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(1.4rem,5.2vw,3.2rem);color:var(--ink);transition:opacity .45s,transform .45s}
+.reel-title b{color:var(--muted);font-weight:500}
+.reel-title.out{opacity:0;transform:translateY(-14px)}
+.reel-pic{position:absolute;bottom:-4%;width:34%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;box-shadow:0 14px 36px rgba(43,36,49,.28);transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .6s}
+.reel-pic.r{right:7%;transform:translateX(130%) rotate(8deg);opacity:0}
+.reel-pic.l{left:7%;transform:translateX(-130%) rotate(-8deg);opacity:0}
+.reel-pic.in{transform:none;opacity:1}
+.reel-pic.in.r{transform:rotate(3deg)}
+.reel-pic.in.l{transform:rotate(-3deg)}
+.reel-all{position:absolute;inset:auto 0 -6% 0;display:flex;justify-content:center;gap:2%}
+.reel-all .reel-pic{position:relative;bottom:auto;right:auto;left:auto;width:17%;transform:translateY(120%);opacity:0}
+.reel-all .reel-pic.in{transform:translateY(calc(var(--i)*-4%)) rotate(calc((var(--i) - 2)*3deg))}
+.reel-bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--ink);opacity:.55}
+.reel-btn{position:absolute;right:12px;top:12px;border:0;border-radius:99px;padding:6px 14px;font:inherit;font-size:.85rem;background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer}
+.reel-cover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.55);backdrop-filter:blur(3px);font-family:var(--display);font-size:1.4rem;color:var(--ink)}
+.reel-cover span{padding:12px 26px;border-radius:99px;background:#fff;box-shadow:0 6px 20px rgba(43,36,49,.18)}
+@media (prefers-reduced-motion:reduce){.reel-pic,.reel-title,.reel-bg{transition:none}}
+</style>
+
+<script>
+(function () {
+  var about = document.getElementById('about');
+  if (!about) return;
+
+  /* Edit the scenes here. pic = photo file, side = l or r, bg = two gradient colours */
+  var scenes = [
+    { t: 'Meet <b></b>Ichika',   pic: 'Ichika.jpg',   side: 'r', bg: ['#ffffff', '#cfaee6'] },
+    { t: 'Meet <b></b>Nino',     pic: 'Nino.jpg',     side: 'l', bg: ['#ffffff', '#f3b5c1'] },
+    { t: 'Meet <b></b>Miku',     pic: 'Miku.jpg',     side: 'r', bg: ['#ffffff', '#a9c3ee'] },
+    { t: 'Meet <b></b>Yotsuba',  pic: 'Yotsuba.jpg',  side: 'l', bg: ['#ffffff', '#a9d9b1'] },
+    { t: 'Meet <b></b>Itsuki',   pic: 'Itsuki.jpg',   side: 'r', bg: ['#ffffff', '#f3b98c'] },
+    { t: 'Hear the <b></b>voices', pic: 'Ichikavc.jpg', side: 'l', bg: ['#ffffff', '#cfaee6'] },
+    { t: 'Take the <b></b>quiz', pic: 'Ninovc.jpg',   side: 'r', bg: ['#ffffff', '#f3b5c1'] },
+    { t: 'All <b></b>five',      all: ['Ichika.jpg','Nino.jpg','Miku.jpg','Yotsuba.jpg','Itsuki.jpg'], bg: ['#ffffff', '#ffd96b'] }
+  ];
+  var DUR = 2600; /* milliseconds per scene */
+
+  var sec = document.createElement('section');
+  sec.className = 'block reel';
+  sec.setAttribute('aria-label', 'NIKOED reel');
+  sec.innerHTML =
+    '<h2>Watch the reel</h2>' +
+    '<div class="reel-stage" id="reel-stage">' +
+      '<div class="reel-bg"></div>' +
+      '<div class="reel-title"></div>' +
+      '<div class="reel-pics"></div>' +
+      '<div class="reel-bar"></div>' +
+      '<button class="reel-btn" type="button">Pause</button>' +
+      '<div class="reel-cover"><span>&#9654; Play the reel</span></div>' +
+    '</div>';
+  about.parentNode.insertBefore(sec, about);
+
+  var stage = sec.querySelector('.reel-stage'),
+      bg = sec.querySelector('.reel-bg'),
+      title = sec.querySelector('.reel-title'),
+      pics = sec.querySelector('.reel-pics'),
+      bar = sec.querySelector('.reel-bar'),
+      btn = sec.querySelector('.reel-btn'),
+      cover = sec.querySelector('.reel-cover');
+  var i = -1, timer = null, playing = false, started = 0;
+
+  function mk(src, cls) {
+    var im = document.createElement('img');
+    im.src = src; im.alt = ''; im.className = 'reel-pic ' + (cls || '');
+    im.onerror = function () { im.style.display = 'none'; };
+    return im;
+  }
+
+  function show(n) {
+    var s = scenes[n];
+    title.classList.add('out');
+    setTimeout(function () {
+      title.innerHTML = s.t.replace('<b></b>', '<b></b>');
+      var parts = s.t.split('<b></b>');
+      title.innerHTML = '<b>' + parts[0] + '</b>' + (parts[1] || '');
+      title.classList.remove('out');
+    }, 220);
+    bg.style.background = 'linear-gradient(180deg,' + s.bg[0] + ' 45%,' + s.bg[1] + ' 100%)';
+    pics.innerHTML = '';
+    if (s.all) {
+      var row = document.createElement('div'); row.className = 'reel-all';
+      s.all.forEach(function (f, k) {
+        var im = mk(f); im.style.setProperty('--i', k);
+        row.appendChild(im);
+        setTimeout(function () { im.classList.add('in'); }, 150 + k * 140);
+      });
+      pics.appendChild(row);
+    } else {
+      var im = mk(s.pic, s.side);
+      pics.appendChild(im);
+      setTimeout(function () { im.classList.add('in'); }, 120);
+    }
+    bar.style.transition = 'none';
+    bar.style.width = (n / scenes.length * 100) + '%';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        bar.style.transition = 'width ' + DUR + 'ms linear';
+        bar.style.width = ((n + 1) / scenes.length * 100) + '%';
+      });
+    });
+  }
+
+  function next() {
+    i = (i + 1) % scenes.length;
+    show(i);
+    timer = setTimeout(next, DUR);
+  }
+  function play() {
+    if (playing) return;
+    playing = true; cover.style.display = 'none'; btn.textContent = 'Pause';
+    next();
+  }
+  function pause() {
+    playing = false; clearTimeout(timer); btn.textContent = 'Play';
+    bar.style.transition = 'none';
+  }
+  stage.addEventListener('click', function (e) {
+    if (e.target === btn) return;
+    if (!playing) play();
+  });
+  btn.addEventListener('click', function () { playing ? pause() : play(); });
+
+  /* Start by itself once it scrolls into view (unless the device wants less motion) */
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(function (en, ob) {
+      if (en[0].isIntersecting) { play(); ob.disconnect(); }
+    }, { threshold: 0.6 }).observe(stage);
+  }
+})();
+</script>
